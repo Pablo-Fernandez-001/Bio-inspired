@@ -3,7 +3,7 @@
 **Mathematical development:** [Derivations, worked calculations, and assumptions](MATHEMATICS.md). Read alongside this guide for the origin of each objective and search rule, its connection to the implementation, and its application limits. Prerequisites: [shared mathematical foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
 **Origin: supplemental material; the island model is not a listed course section.**
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 The island model organizes several evolving populations. It is a population
 architecture that can wrap different algorithms, rather than a replacement for

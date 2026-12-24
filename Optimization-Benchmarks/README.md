@@ -3,7 +3,7 @@
 **Mathematical development:** [Derivations, worked calculations, and assumptions](MATHEMATICS.md). Read alongside this guide for the origin of each objective and search rule, its connection to the implementation, and its application limits. Prerequisites: [shared mathematical foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
 **Origin: supplemental experimental material; not a course algorithm.**
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 ## Run
 

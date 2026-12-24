@@ -4,7 +4,7 @@
 
 **Origin: supplemental material; not in the course syllabus.**
 
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 **Artificial Bee Colony (ABC)** searches for a vector of numerical parameters
 that minimizes an objective. This example implements the employed, onlooker,

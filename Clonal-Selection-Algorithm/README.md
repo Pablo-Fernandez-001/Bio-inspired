@@ -5,7 +5,7 @@
 **Origin: clonal selection is course section 5. The three `[Extra]` scripts are
 supplements added outside the course and are not implemented by its notebook.**
 
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 This folder starts with clonal selection and adds examples of three other
 immune-inspired algorithm families. All four use biological ideas, but they

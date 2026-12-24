@@ -4,7 +4,7 @@
 
 **Origin: course section 4; the learner maintains the transcription.**
 
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 ## The problem
 

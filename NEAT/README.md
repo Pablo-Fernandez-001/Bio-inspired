@@ -4,7 +4,7 @@
 
 **Origin: supplemental material; not in the course syllabus.**
 
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 NEAT means **NeuroEvolution of Augmenting Topologies**. It evolves both neural
 connection weights and network structure. This example uses `neat-python==2.0.0`

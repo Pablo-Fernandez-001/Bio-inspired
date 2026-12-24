@@ -3,7 +3,7 @@
 **Mathematical development:** [Derivations, worked calculations, and assumptions](MATHEMATICS.md). Read alongside this guide for the origin of each objective and search rule, its connection to the implementation, and its application limits. Prerequisites: [shared mathematical foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
 **Origin: supplemental material, outside the course syllabus.**
-[Back to the project guide](../README)
+[Back to the project guide](../README.md)
 
 "Colosseum" is this repository's teaching name, not a standardized optimizer.
 Individuals compete head-to-head; league rankings determine which strategies

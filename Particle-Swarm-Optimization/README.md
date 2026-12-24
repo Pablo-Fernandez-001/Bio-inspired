@@ -22,4 +22,4 @@ used to create its new position. These details matter during transcription.
 See [shared mathematical foundations](../docs/MATHEMATICAL-FOUNDATIONS.md) for
 random-variable notation, feasible domains, archives, and the distinction between
 observed convergence and a proof. PSO and Ant Colony Optimization are course
-material; the supplemental folders are identified in the [main index](../README).
+material; the supplemental folders are identified in the [main index](../README.md).
