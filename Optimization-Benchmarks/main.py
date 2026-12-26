@@ -4,6 +4,35 @@ No timing claims or statistical significance claims are made. Other example
 representations are deliberately not forced into this scalar bounded comparison.
 """
 
+# CASE STUDY: COMPARE OPTIMIZERS UNDER THE SAME EXPERIMENTAL BUDGET
+#
+# PROBLEM AND INPUTS
+# Compare uniform random search with Artificial Bee Colony on three scalar costs:
+#     Sphere:             x^2 + y^2
+#     Rotated ellipsoid:  ((x+y)/sqrt(2))^2 + 100*((x-y)/sqrt(2))^2
+#     Rastrigin:          sum_j [x_j^2 + 10*(1-cos(2*pi*x_j))]
+# All use the same domain [-5.12, 5.12]^2 and known minimum cost 0 at the origin.
+#
+# EXPERIMENT PARAMETERS
+# Exactly 1000 objective calls per algorithm/problem/seed.
+# Seeds: 0, 1, 7, 42, 99; three problems times two methods times five seeds.
+# ABC uses ten sources and abandonment limit twenty, interrupted at the budget.
+# Record every objective call, even a discovery in an incomplete ABC cycle.
+#
+# CANDIDATE AND RESULT FORMATS
+# A candidate is [x, y]; for example, Sphere([0.5, -1]) = 1.25.
+# Each run returns algorithm, seed, evaluations, best_value, best_position, history.
+# History stores best-so-far cost after each evaluation, not after each generation.
+# The output table groups runs by problem/method and reports median cost,
+# inclusive-quartile IQR, and successes with cost strictly below 1e-6.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Assess attained quality and variability at equal objective-call budgets.
+# This is an evaluation workflow, not an additional optimization algorithm.
+# Equal generations would not ensure equal work; equal calls also do not prove
+# equal wall-clock runtime. Five seeds and three toy functions cannot establish
+# general superiority across other domains or representations.
+
 import importlib.util
 import math
 from pathlib import Path

@@ -1,5 +1,37 @@
 """Food mixing with the course's absolute-difference DE variant."""
 
+# CASE STUDY: MATCH FOOD MIXTURES TO TARGET NUTRIENT PROPORTIONS
+#
+# PROBLEM AND INPUTS
+# Choose grams of chicken, sweet potato, brown rice, egg, and beans.
+# Target shares: 55% carbohydrates, 30% protein, and 15% lipids.
+# These are shares of modeled nutrient MASS, not calories or whole-dish mass.
+# Nutrient coefficients (grams per gram of food) are:
+#     Food            Carbohydrates    Protein    Lipids
+#     Chicken              0.050        0.230     0.050
+#     Sweet potato         0.240        0.020     0.000
+#     Brown rice           0.200        0.026     0.010
+#     Egg                  0.015        0.130     0.089
+#     Beans                0.290        0.095     0.014
+#
+# DEFAULT SEARCH PARAMETERS
+# Five candidates; 150 generations; CR = 0.5; F = 0.8; random seed = 7.
+# Initialization draws each quantity from [0, 200); later values are not capped.
+# The course uses abs(B-C), rather than conventional signed DE differences.
+#
+# CANDIDATE FORMAT
+#     [chicken_g, sweet_potato_g, brown_rice_g, egg_g, beans_g]
+# Example: [100, 0, 0, 0, 0] describes 100 grams of chicken alone.
+# Its nutrient totals are (5, 23, 5), giving error about 79.69697 points.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Minimize abs(carbohydrate_share-55) + abs(protein_share-30)
+#          + abs(lipid_share-15), measured in percentage points.
+# Output contains the best vector, error, history, and objective-call count.
+# Quantities must be finite/nonnegative with positive total nutrient mass.
+# Proportions alone cannot determine portion size: scaling a mixture changes
+# its weight but leaves its score unchanged. This is not a complete diet model.
+
 import argparse
 import math
 import random

@@ -10,6 +10,32 @@ No alarm does NOT guarantee that the pattern is an 8: coverage has gaps,
 and the radius controls sensitivity.
 """
 
+# CASE STUDY: DETECT NONSELF PATTERNS RELATIVE TO A KNOWN DIGIT 8
+#
+# PROBLEM AND INPUTS
+# The same 11 x 11 binary digit 8 as the clonal example is the known self pattern.
+# Only normal/self examples define which detectors must be rejected.
+# Test inputs are the clean 8, a copy with three flipped pixels, a random image,
+# and a fully inverted 8. Each is represented by 121 binary pixels.
+#
+# DEFAULT PARAMETERS
+# Generate 80 detectors; Hamming recognition radius: 55 pixels.
+# Allow at most 10,000 generation attempts; the demo uses random seed 7.
+# Accept a detector only when its distance from EVERY self pattern exceeds 55.
+#
+# DATA FORMATS
+#     self_patterns = [binary_image_of_length_121]
+#     detectors = [detector_0, detector_1, ...]
+# Each detector is another 121-bit list, not a predicted class label.
+# Samples are paired with a human-readable label for printing.
+#
+# DECISION AND EXPECTED RESULT
+# Flag an anomaly when any detector is within 55 mismatches of the sample.
+# The exact stored self image cannot be recognized by an accepted detector.
+# Other inputs may or may not trigger an alarm, depending on detector coverage.
+# Output lists an alarm/no-alarm decision for each sample.
+# This is novelty detection, not optimizing affinity or learning all ten digits.
+
 import random
 
 

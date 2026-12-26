@@ -34,10 +34,12 @@ accounting, RPS exploitability, and random-search success probability. Primary
 papers and versioned library sources are linked where algorithm definitions
 or implementation variants need attribution.
 
-The reviewed genetic, differential-evolution, neural-network, and clonal scripts
+The reviewed genetic, differential-evolution, neural-network, clonal, and PSO scripts
 separate reusable functions from execution and keep their course models.
-PSO is still being transcribed by the learner and is excluded from that cleanup;
-its [mathematical guide](Particle-Swarm-Optimization/MATHEMATICS.md)
+PSO now has historical memory, a single velocity proposal per move, feasible
+time allocations, and cached objective scores. Ant Colony is the learner's active
+transcription and remains outside this review. The
+[PSO mathematical guide](Particle-Swarm-Optimization/MATHEMATICS.md)
 explains common PSO equations, a limited stability model, and the existing course
 notebook's time-allocation objective and implementation limitations. Its known
 allocation optimum is derived separately from any stochastic search result.
@@ -53,8 +55,8 @@ transcriptions belong to the learner; supplemental examples do not replace them.
 | 3 | Differential Evolution | `Differential-Evolution`: course notebook and learner transcription |
 | 4 | Artificial Neural Networks | `Artifitial-Neural-Networks`: course notebook and learner transcription |
 | 5 | Clonal Selection Algorithm | `Clonal-Selection-Algorithm`: course notebook and learner transcription |
-| 6 | Particle Swarm Optimization | `Particle-Swarm-Optimization`: learner transcription in progress and mathematical preparation |
-| 7 | Ant Colony Optimization | Reserved for the learner; no implementation added here |
+| 6 | Particle Swarm Optimization | `Particle-Swarm-Optimization`: reviewed learner transcription, tests, and mathematical guide |
+| 7 | Ant Colony Optimization | Learner transcription in progress; outside the current review |
 
 Introduction and final remarks are course sections 1 and 8, rather than additional
 algorithm implementations. The four immune families listed in the clonal study
@@ -75,7 +77,7 @@ has a guide with equations and implementation limits.
 | `Differential-Evolution` | Choose amounts of five foods to approach target nutrient proportions | Use differences between numerical vectors to create new candidates | [Differential evolution](Differential-Evolution/README.md) |
 | `Clonal-Selection-Algorithm` | Approximate a fixed digit image and explore immune-system algorithms | Select, clone, mutate, detect nonself, suppress similar nodes, or collect context signals | [Artificial immune systems](Clonal-Selection-Algorithm/README.md) |
 | `Artifitial-Neural-Networks` | Classify handwritten digits from MNIST | Learn network weights from labeled images | [Artificial neural networks](Artifitial-Neural-Networks/README.md) |
-| `Particle-Swarm-Optimization` | Transcribe the course's continuous swarm optimizer | Study position, velocity, personal memory, and social memory; transcription in progress | [Particle Swarm Optimization](Particle-Swarm-Optimization/README.md) |
+| `Particle-Swarm-Optimization` | Allocate thirteen hours across six tasks | Synchronous swarm updates, historical memory, feasibility repair, and cached scores | [Particle Swarm Optimization](Particle-Swarm-Optimization/README.md) |
 | `NEAT` | Evolve a network that solves XOR | Evolve neural-network weights and topology together | [NEAT](NEAT/README.md) |
 | `Artificial-Bee-Colony` | Minimize a multimodal function and fit model parameters | Balance employed search, onlooker recruitment, and scout restarts | [Artificial Bee Colony](Artificial-Bee-Colony/README.md) |
 | `NSGA-II` | Preserve tradeoffs between two conflicting objectives | Nondominated fronts and crowding-based elitist selection | [NSGA-II](NSGA-II/README.md) |
@@ -157,6 +159,7 @@ notebooks. Their imports indicate the libraries they need:
 | Genetic algorithms | Standard library and the included `flights.txt` | Reviewed indexing, bounded mutation, explicit loading, cached elite fitness, and regression tests |
 | Differential evolution | Standard library; Matplotlib for optional plots | Reviewed donor selection, scoring, synchronous replacement, and regression tests; course mutation retained |
 | Clonal selection | NumPy and Matplotlib; pinned local requirements | Completed transcription reviewed with regression tests, exact clones, and full 11 x 11 display |
+| Particle swarm | Standard library; Matplotlib for optional plots | Reviewed objective, historical memory, single-velocity moves, feasible allocations, and regression tests |
 | Neural networks | TensorFlow/Keras and NumPy; Matplotlib for plots, OpenCV for optional images | Portable, import-safe functions; preprocessing tested offline; full training requires a compatible TensorFlow environment |
 | NEAT | Pinned `neat-python` dependency; built-in XOR cases | Executable standalone example with configuration and tests |
 | Artificial Bee Colony | Standard library; built-in Rastrigin benchmark | Executable optimizer with ten tests and a worked line-fitting application |
@@ -171,7 +174,8 @@ The folder guides describe current verification limits. Genetic and differential
 searches have executable demos and regression tests; clonal selection retains
 its reviewed behavior. Neural preprocessing is tested, but a fresh full MNIST
 training run has not been performed here because TensorFlow is not installed.
-PSO remains the learner's active work and was not edited by this cleanup.
+PSO has also been reviewed and tested. Ant Colony remains the learner's active
+work and is not modified by the PSO cleanup.
 
 ## Reading the equations
 
@@ -202,7 +206,7 @@ A threshold is a decision boundary, not necessarily a learned parameter.
 
 The table covers both course topics and supplements. Each application is a
 possible problem formulation: the teaching examples do not already implement
-all these uses. In particular, Ant Colony Optimization remains planned course
+all these uses. In particular, Ant Colony Optimization remains ongoing learner
 work. The course/supplement distinction is listed above.
 
 | Approach | Application areas | Concrete example: what is changed or learned? | What the application needs |
@@ -215,7 +219,7 @@ work. The course/supplement distinction is listed above.
 | [Immune Networks](Clonal-Selection-Algorithm/README.md) | Data clustering, prototype selection, diversity-preserving optimization | Suppress near-duplicate prototypes while retaining useful representatives. The local optimization variant keeps diverse candidate images; clustering needs its own data-driven affinity. | Similarity and suppression rules, a suitable objective or data affinity, and a variant matched to clustering or optimization. |
 | [Dendritic Cell Algorithms](Clonal-Selection-Algorithm/README.md) | Event-stream monitoring, equipment diagnostics, contextual anomaly detection | Associate an event or device ID with danger/safety evidence accumulated over a time window, then report its mature-context fraction. | Meaningful contextual signals, antigen IDs, temporal ordering, migration thresholds, and an evaluated decision threshold. |
 | [Particle Swarm Optimization](Particle-Swarm-Optimization/README.md) | Continuous resource allocation, controller tuning, simulation calibration, engineering design | Each particle stores allocated times or controller gains; personal and shared memories guide new parameter proposals. The course notebook allocates time across six tasks. | A numerical objective, continuous decision variables, feasibility handling, and position/velocity scales appropriate to their units. |
-| Ant Colony Optimization — course implementation pending | Routing, delivery planning, network path selection, task sequencing | Construct a route one edge at a time; cost-dependent pheromone updates make components of successful routes more likely in later constructions. | A graph or constructive representation, valid transitions, route/sequence cost, and pheromone and evaporation rules. No ant implementation is included yet. |
+| Ant Colony Optimization — learner transcription in progress | Routing, delivery planning, network path selection, task sequencing | Construct a route one edge at a time; cost-dependent pheromone updates make components of successful routes more likely in later constructions. | A graph or constructive representation, valid transitions, route/sequence cost, and pheromone and evaporation rules. This ongoing course work is outside the PSO review. |
 | [NEAT](NEAT/README.md) | Simulated robotics, game agents, adaptive controllers, neuroevolution research | Evolve the topology and weights of a network mapping observations to actions; a simulator supplies fitness from completed episodes. The local example instead evaluates XOR outputs. | Input/output definitions, comparable evaluation episodes, a fitness function, and a budget for evaluating many candidate networks. |
 | [Artificial Bee Colony](Artificial-Bee-Colony/README.md) | Model fitting, process calibration, engineering design, bounded parameter search | A food source contains numerical model parameters; employed and onlooker search reduce fitting error, while scouts restart stagnant sources. | A bounded real-valued representation, a scalar cost, and source-count and abandonment settings suited to the evaluation budget. |
 | [NSGA-II](NSGA-II/README.md) | Multiobjective engineering, transport planning, energy-system design, model selection | Return tradeoffs between cost and emissions, or prediction error and model size, instead of forcing a single preferred answer during search. | Multiple objective functions, feasible candidates, appropriate variation operators, and a later decision about which Pareto tradeoff to use. |
@@ -292,8 +296,8 @@ python -B -m unittest discover -s Artificial-Bee-Colony -v
 
 The [bee-colony guide](Artificial-Bee-Colony/README.md) explains the equations,
 each phase, a complete cycle, parameter effects, recorded multi-seed results,
-and how the same optimizer can fit a straight line. Particle swarm and ant-colony
-implementations are left for the course work.
+and how the same optimizer can fit a straight line. The reviewed course PSO is
+available in its own folder; Ant Colony is still being transcribed by the learner.
 
 ## Suggested route through the supplements
 
@@ -323,9 +327,20 @@ python -B run_tests.py
 
 The runner executes each folder's suite in a separate process, avoiding clashes
 between independent module names. It includes the reviewed genetic, differential,
-neural-preprocessing, and clonal tests. Neural model training is smoke-tested only
+neural-preprocessing, clonal, and PSO tests. Neural model training is smoke-tested only
 when TensorFlow is installed; otherwise that test is explicitly skipped. Tests do
 not launch a full MNIST download/training run or rewrite the learner's files.
+
+## Run the reviewed course PSO
+
+```powershell
+python Particle-Swarm-Optimization/main.py --no-plot
+python -B -m unittest discover -s Particle-Swarm-Optimization -v
+```
+
+The [PSO guide](Particle-Swarm-Optimization/README.md) explains each state field,
+the thirteen-hour feasibility rule, corrected historical memory, and the known
+model optimum. Omit `--no-plot` to display the archived-best curve.
 
 ## Run the competitive colosseum
 

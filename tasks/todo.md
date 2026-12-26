@@ -71,3 +71,25 @@
 - [x] Four edited scripts parse; all 150 local documentation links resolve.
   Whitespace checks pass for edited paths; the learner's ongoing PSO diff is
   intentionally excluded. No full MNIST training or timing benchmark performed.
+
+## PSO course transcription review (2026-12-25)
+
+- [x] Reproduce the import failure before editing; check all callers and keep
+  the learner's Ant Colony folder and original PSO notebook outside edit scope.
+- [x] Correct the six-value profile, invalid list indexing, missing evaluator
+  arguments, shadowed functions, global particle references, and history scoring.
+- [x] Use named particle state, actual historical personal/global memory,
+  independent copies, one velocity proposal per move, and cached objective scores.
+- [x] Retain the course coefficients and shared scalar random factors; explicitly
+  document the added nonnegative/proportional-budget repair and applied velocity.
+- [x] Add local seeded randomness, synchronous swarm moves, an import-safe entry
+  point, optional plotting, concise results, and analytical-gap reporting.
+- [x] Nine PSO tests pass, including 500 repaired proposals, exact objective and
+  velocity examples, memory preservation, full evaluation accounting, and a
+  headless plot. The default demo reports fitness 0.8924314603 in 2020 calls;
+  the independently known optimum remains 71/78 rather than an injected solution.
+- [x] Combined runner: 82 tests discovered across 13 suites; 81 pass and one
+  TensorFlow smoke test is skipped because TensorFlow is absent.
+- [x] Update PSO operational/mathematical guides and root status; validate 154
+  local links across 28 guides, equation delimiters/braces, syntax, and whitespace
+  for edited paths. No wall-clock benchmark or Ant Colony review performed.

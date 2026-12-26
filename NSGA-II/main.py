@@ -5,6 +5,32 @@ the paper's SBX/polynomial-operator configuration. No external libraries needed.
 Reference: https://doi.org/10.1109/4235.996017
 """
 
+# CASE STUDY: PRESERVE TRADEOFFS BETWEEN TWO CONFLICTING OBJECTIVES
+#
+# PROBLEM AND INPUTS
+# A candidate [x, y] is bounded by 0 <= x <= 2 and -2 <= y <= 2.
+# Minimize both f1 = x^2 + y^2 and f2 = (x-2)^2 + y^2.
+# Moving x toward 0 helps f1; moving it toward 2 helps f2.
+# Nonzero y makes both objectives worse.
+#
+# DEFAULT SEARCH PARAMETERS
+# Population: 60; generations: 60; random seed: 7.
+# Use nondominated ranks, crowding distance, and parent-plus-child survival.
+# Variation uses arithmetic crossover and Gaussian mutation in this example.
+#
+# CANDIDATE AND OBJECTIVE FORMATS
+#     position = [1.0, 0.0]
+#     objectives(position) = (1.0, 1.0)
+# Other valid tradeoffs are [0, 0] -> (0, 4) and [2, 0] -> (4, 0).
+# Neither endpoint dominates the other: each improves one objective.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Return a set of nondominated tradeoffs, rather than a single scalar winner.
+# The exact Pareto set is y=0 with x anywhere in [0, 2].
+# Output includes pareto_positions, pareto_costs, population, history, evaluations.
+# Reported mean y^2 measures proximity to that line, not coverage along it.
+# Defaults use 3660 objective-vector calls; finite samples only approximate a front.
+
 import math
 import random
 

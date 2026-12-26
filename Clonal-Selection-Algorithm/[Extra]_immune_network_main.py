@@ -9,6 +9,33 @@ Reference on immune networks and suppression:
 https://doi.org/10.1142/S1469026801000238
 """
 
+# CASE STUDY: RETAIN A DIVERSE SET OF GOOD CANDIDATE IMAGES
+#
+# PROBLEM AND INPUTS
+# Reconstruct the fixed 11 x 11 binary digit 8 while suppressing near-duplicate
+# candidates. Every node is a flattened 121-bit image, as in the clonal example.
+# Affinity counts pixels matching the supplied target.
+#
+# DEFAULT SEARCH PARAMETERS
+# Start with 30 random images; evolve 100 generations; demo random seed: 7.
+# Make eight mutated clones per parent, then retain the best of parent and clones.
+# Per-bit mutation rate: max(1/121, 0.2*(1-affinity/121)).
+# Suppression rejects a node within three mismatches of an already retained node.
+# Keep at most 25 memory nodes and add five random newcomers for the next cycle.
+#
+# CANDIDATE AND MEMORY FORMATS
+#     candidate = [0, 0, 1, ...]  # actual length: 121 bits
+#     memory = [candidate_0, candidate_1, ...]
+# Node-to-node Hamming distance measures redundancy; target affinity measures
+# quality. These are different comparisons even though both compare bit strings.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Maximize the target match while retaining mutually separated memory candidates.
+# Return the final memory and its best-affinity history; print the strongest image.
+# Suppression may leave fewer than 25 nodes, so population size can vary.
+# This single-target optimization variant is not the original aiNet clustering
+# algorithm and does not execute a neural network.
+
 import random
 
 

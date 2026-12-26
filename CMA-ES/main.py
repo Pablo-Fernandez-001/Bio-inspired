@@ -5,6 +5,34 @@ This example is unconstrained and omits active updates, restarts, and automatic
 termination heuristics. Reference: https://arxiv.org/abs/1604.00772
 """
 
+# CASE STUDY: SEARCH A NARROW VALLEY WITH COORDINATED PARAMETERS
+#
+# PROBLEM AND INPUTS
+# Choose two real coordinates [x, y], without imposed box bounds.
+# Rotate the coordinates: u=(x+y)/sqrt(2), v=(x-y)/sqrt(2).
+# Minimize f(x,y)=u^2 + 100*v^2.
+# Changes across the v direction are much more costly than along u.
+# The unique optimum is [0, 0], with cost 0; [1, 1] has cost 2.
+#
+# DEFAULT SEARCH PARAMETERS
+# Initial mean: [3, 3]; initial sigma: 1; generations: 150; random seed: 7.
+# For two variables, six offspring are sampled and three contribute positive
+# recombination weights. NumPy supplies the matrix operations.
+#
+# CANDIDATE AND DISTRIBUTION FORMATS
+# A candidate is a real vector [x, y].
+# Distribution state contains mean m, scalar sigma, and a 2 x 2 matrix C.
+# Initially C = [[1, 0], [0, 1]]; actual sampling covariance is sigma^2 * C.
+# Correlations learned in C coordinate changes in x and y along the tilted valley.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Minimize the evaluator's finite scalar cost while adapting mean, covariance,
+# and global step size from successful samples.
+# Output contains best_position, best_value, mean, covariance, sigma, history,
+# evaluations, and offspring_count. Defaults make 1 + 6*150 = 901 calls.
+# This educational version has no bounds, restarts, active covariance updates,
+# or automatic stopping rule beyond the requested generation budget.
+
 import math
 
 import numpy as np

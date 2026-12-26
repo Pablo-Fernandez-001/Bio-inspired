@@ -4,6 +4,34 @@ Architecture, one-hot labels, loss, batch size, and default epochs follow the
 course. TensorFlow is imported only when building or training the network.
 """
 
+# CASE STUDY: CLASSIFY HANDWRITTEN DIGITS WITH A DENSE NETWORK
+#
+# PROBLEM AND INPUTS
+# MNIST contains 60,000 training and 10,000 held-out test images.
+# Each input is a 28 x 28 grayscale image with an integer label from 0 to 9.
+# Learn the relation between pixels and labels; the correct label is available
+# during training, but predictions must work without receiving that label.
+#
+# DEFAULT TRAINING PARAMETERS
+# Architecture: 784 inputs -> 397 ReLU -> 397 ReLU -> 10 softmax outputs.
+# Loss: categorical cross-entropy; optimizer: Adam.
+# Batch size: 128; epochs: 50; random seed: 7.
+# Training requires TensorFlow; the first MNIST load may download the data.
+#
+# INPUT AND OUTPUT FORMATS
+# Raw batch: (N, 28, 28), with pixel values in [0, 255].
+# Prepared batch: (N, 784), float32 pixels divided by 255.
+# Example pixel: 128 becomes approximately 0.502.
+# Label 3 becomes [0, 0, 0, 1, 0, 0, 0, 0, 0, 0].
+# One prediction is a vector of ten probabilities; argmax selects its class.
+# An optional --image file uses the same grayscale/resize/normalization steps.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Minimize training loss, then measure loss and accuracy on the test split.
+# Output includes test metrics, a labeled example, and optional training plots.
+# The test set is not used for fitting. A custom image still needs appropriate
+# foreground/background, placement, and scale to resemble the training data.
+
 import argparse
 from pathlib import Path
 

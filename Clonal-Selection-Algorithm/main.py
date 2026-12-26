@@ -4,6 +4,40 @@ Immune algorithms also include negative selection, immune networks, and dendriti
 cells; those families are implemented separately in the [Extra] files.
 """
 
+# CASE STUDY: RECONSTRUCT ONE KNOWN BINARY IMAGE OF DIGIT 8
+#
+# PROBLEM AND INPUTS
+# The target is an 11 x 11 image, flattened into 121 bits.
+# In this drawing, # means 1 and . means 0:
+#     ...........
+#     ...#####...
+#     ..#.....#..
+#     ..#.....#..
+#     ..#.....#..
+#     ...#####...
+#     ..#.....#..
+#     ..#.....#..
+#     ..#.....#..
+#     ...#####...
+#     ...........
+#
+# DEFAULT SEARCH PARAMETERS
+# Population: 30; selected parents: 4; total clones: 25.
+# Add 5 random newcomers after mutation; generations: 100.
+# Mutation factor: 0.1; the executable demo seeds random with 7.
+#
+# CANDIDATE FORMAT
+# An antibody is a list of 121 zeros/ones in row-major order.
+# Pixel (row, column) is at index 11*row + column, using zero-based indices.
+# A scored antibody is [matching_pixel_count, binary_pixel_list].
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Maximize affinity = number of positions matching the fixed target, up to 121.
+# Select strong candidates, allocate clones, mutate, and retain an external
+# best-so-far image for reporting. That archive is not inserted as an elite.
+# Output includes the best image and current/archived affinity histories.
+# This searches for one supplied target; it does not train a 0-9 classifier.
+
 import argparse
 import random
 

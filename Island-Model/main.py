@@ -5,6 +5,35 @@ repeatable teaching trace; logical isolation does not require parallel processes
 Concept reference: https://esa.github.io/pygmo2/archipelago.html
 """
 
+# CASE STUDY: EVOLVE BIT STRINGS ON ISOLATED ISLANDS, THEN EXCHANGE GENES
+#
+# PROBLEM AND INPUTS
+# Maximize OneMax: count the 1 bits in a binary genome.
+# Every island solves the same task, but selects parents locally between exchanges.
+# The known optimum is a 24-bit genome containing only ones, with score 24.
+#
+# DEFAULT SEARCH PARAMETERS
+# Four islands, twelve individuals per island, and 24 bits per individual.
+# Evolve 30 generations; copy two migrants every five generations; seed: 7.
+# Each island retains one elite, uses three-way parent tournaments, single-cut
+# crossover, and independent mutation probability 1/24 for each bit.
+#
+# CANDIDATE AND MIGRATION FORMATS
+# An individual is a dictionary with id, genome, birth_island, and parents.
+# Example initial individual (the repeated list expression gives 24 bits):
+#     {"id": "I0-G0-N0", "genome": [1, 0, 1, 1]*6,
+#      "birth_island": 0, "parents": ()}
+# That illustrative genome scores 18.
+# Ring exchanges: I0 -> I1 -> I2 -> I3 -> I0.
+# Copy each source's one or two best individuals over the destination's worst.
+# Select all outgoing migrants before inserting any, preventing same-event hops.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Return the best genome, each island's progress, migrations, and parent/child
+# traces. Imported individuals can participate in the next local reproduction.
+# IDs preserve ancestry even when a genome is copied to another island.
+# Execution is sequential here; isolation does not itself imply parallel speedup.
+
 import random
 
 

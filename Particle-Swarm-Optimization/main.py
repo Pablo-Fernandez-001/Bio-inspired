@@ -1,185 +1,195 @@
-## PSO - Particle Swarm Optimization
+"""Particle swarm search for the course's six-part time-allocation problem.
+
+The objective and coefficients follow the notebook. Historical memory, a single
+velocity per move, and explicit feasibility repair correct its implementation.
+"""
+
+# CASE STUDY: SHARE THIRTEEN HOURS ACROSS SIX TASKS
+#
+# PROBLEM AND INPUTS
+# The same six-part allocation is compared with three requested-time profiles:
+#     Profile    Task 1    Task 2    Task 3    Task 4    Task 5    Task 6
+#        1         3         2         1         2         4        2.5
+#        2         1         4         0         2         4        1.5
+#        3        1.5       2.5        1         2        3.5       1.5
+# Allocations must be nonnegative and their total must not exceed 13 hours.
+#
+# DEFAULT SEARCH PARAMETERS
+# Swarm: 20 particles; iterations: 100; random seed: 7.
+# Inertia: 0.8; cognitive coefficient: 0.5; social coefficient: 0.5.
+# Initialize within [0, 4)^6, rejecting over-budget samples.
+# Negative proposals are clipped; over-budget proposals are rescaled.
+#
+# CANDIDATE AND STATE FORMATS
+#     position = [task_1_hours, ..., task_6_hours]
+# A particle dictionary stores position, velocity, value, best_position, and
+# best_value. Personal memory is a copied historical best, not the initial state.
+# Example feasible allocation: [2, 2.5, 1, 2, 4, 1.5], totaling 13 hours.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Maximize sum_profile sum_task min(allocated, requested) / 39.
+# The denominator is all requested profile-hours, not the allocation budget.
+# Six one-hour tasks score 17/39. The example above attains the known maximum,
+# 71/78, but that reference allocation is not supplied to guide the optimizer.
+# Output is best allocation, fitness, archived history, final swarm, and calls.
+# A default run uses 2020 evaluations; reaching the exact optimum is not promised.
+
+import argparse
+import math
 import random
-import numpy as np
-import matplotlib.pyplot as plt
 
-w = 0.8
-c1 = 0.5
-c2 = 0.5
 
-def particle():
+PROFILES = (
+    (3.0, 2.0, 1.0, 2.0, 4.0, 2.5),
+    (1.0, 4.0, 0.0, 2.0, 4.0, 1.5),
+    (1.5, 2.5, 1.0, 2.0, 3.5, 1.5),
+)
+DIMENSIONS = len(PROFILES[0])
+TIME_BUDGET = 13.0
+TOTAL_REQUESTED = math.fsum(value for profile in PROFILES for value in profile)
+INERTIA = 0.8
+COGNITIVE = 0.5
+SOCIAL = 0.5
+
+
+def evaluate(position):
+    """Maximize credited time as a fraction of all 39 requested profile-hours."""
+    if (len(position) != DIMENSIONS
+            or any(not math.isfinite(value) or value < 0 for value in position)):
+        raise ValueError("Provide six finite, nonnegative time allocations.")
+    if math.fsum(position) > TIME_BUDGET:
+        return 0.01
+    credited = math.fsum(min(allocated, requested)
+                         for profile in PROFILES
+                         for allocated, requested in zip(position, profile))
+    return credited / TOTAL_REQUESTED
+
+
+def repair_position(proposal):
+    """Clip negative times and proportionally reduce an over-budget allocation."""
+    if (len(proposal) != DIMENSIONS
+            or any(not math.isfinite(value) for value in proposal)):
+        raise ValueError("A position proposal needs six finite coordinates.")
+    position = [max(0.0, value) for value in proposal]
+    total = math.fsum(position)
+    if total > TIME_BUDGET:
+        scale = TIME_BUDGET / total
+        position = [value * scale for value in position]
+        excess = math.fsum(position) - TIME_BUDGET
+        if excess > 0:
+            # One rounding correction prevents a feasible boundary point receiving the penalty.
+            largest = max(range(DIMENSIONS), key=position.__getitem__)
+            position[largest] = math.nextafter(position[largest] - excess, 0.0)
+    return position
+
+
+def particle(rng=random):
     while True:
-        particle = []
-        pos1 = []
-        pos2 = []
-        # we're using each day and each moment of the day, for that reason 6
-        for i in range (6):
-            rand = random.randint(0,3) + random.random()
-            rand2 = random.randint(0,3) + random.random()
-            pos1.append(rand)
-            pos2.append(rand2)
-        vel = [0,0,0,0,0,0]
-        particle.append(pos1)
-        particle.append(pos2)
-        particle.append(vel)
-        if sum(particle[0]) <= 13 and sum(particle[1]) <= 13:
-            return particle
+        position = [4 * rng.random() for _ in range(DIMENSIONS)]
+        if math.fsum(position) <= TIME_BUDGET:
             break
-
-part = particle()
-print(part[0])
-print(part[1])
-print(part[2])
-
-
-#population
-def population(quant):
-    particles = []
-    for i in range(quant):
-        particles.append(particle())
-    return particles
-
-pop = population(20)
-
-print(pop[0])
-print(pop[1])
-print(len(pop))
+    value = evaluate(position)
+    # Memory starts at the actual initial position, with independent list storage.
+    return {"position": position, "velocity": [0.0] * DIMENSIONS,
+            "value": value, "best_position": position[:], "best_value": value}
 
 
-#fitness function
-def evaluate(particle, index):
-    class1 = [3,2,1,2,4,2,5]
-    class2 = [1,4,0,2,4,1.5]
-    class3 = [1.5,2.5,1,2,3.5,1.5]
-    classes = [class1, class2, class3]
-    if sum(particle[index]) <=13:
-        summ = 0
-        for classs in classes:
-            count = 0
-            while count < len(particle[index]):
-                double = [particle[index][count, classs[count]]]
-                minimum = min(double)
-                summ += minimum
-                count += 1
-        return summ / 39
-    else:
-        return 0.01
+def population(quant, rng=random):
+    if not isinstance(quant, int) or quant < 1:
+        raise ValueError("Population size must be a positive integer.")
+    return [particle(rng) for _ in range(quant)]
 
-eval = evaluate()
-print(f"Particle 0 {part[0]}")
-print(evaluate(part,0))
-print(f"Particle 1 {part[1]}")
-print(evaluate(part,1))
 
-#Personal Best Position - pbest
 def pbest(particle):
-    values = []
-    count = 0
-    while count < 2:
-        if count == 0:
-            best = particle[0]
-        elif count == 1:
-            if evaluate(particle, count) > evaluate(particle, 0):
-                best = particle [1]
-        count += 1
-        return best
-    
-print(part[0])
-print(part[1])
-print(pbest(part))
-print(evaluate(part,0))
-print(evaluate(part,1))
+    return particle["best_position"][:]
 
 
-#global best position - gbest
-def simple_evaluate(particle):
-    class1 = [3,2,1,2,4,2,5]
-    class2 = [1,4,0,2,4,1.5]
-    class3 = [1.5,2.5,1,2,3.5,1.5]
-    classes = [class1, class2, class3]
-    if sum(particle) <=13:
-        summ = 0
-        for classs in classes:
-            count = 0
-            while count < len(particle):
-                double = [particle[count, classs[count]]]
-                minimum = min(double)
-                summ += minimum
-                count += 1
-        return summ / 39
+def gbest(swarm):
+    """Return a copied global-memory record using already evaluated scores."""
+    if not swarm:
+        raise ValueError("A nonempty swarm is required.")
+    leader = max(swarm, key=lambda item: item["best_value"])
+    return {"position": pbest(leader), "value": leader["best_value"]}
+
+
+def new_velocity(particle, global_best, rng=random):
+    # Keep the course convention: two scalar draws shared across the six coordinates.
+    r1, r2 = rng.random(), rng.random()
+    return [
+        INERTIA * velocity
+        + COGNITIVE * r1 * (personal - current)
+        + SOCIAL * r2 * (social - current)
+        for velocity, personal, current, social in zip(
+            particle["velocity"], particle["best_position"],
+            particle["position"], global_best, strict=True)
+    ]
+
+
+def new_position(position, velocity):
+    return repair_position([current + change
+                            for current, change in zip(position, velocity, strict=True)])
+
+
+def new_particle(particle, global_best, rng=random):
+    proposed_velocity = new_velocity(particle, global_best, rng)
+    position = new_position(particle["position"], proposed_velocity)
+    # Store the displacement actually applied after repair, including boundary effects.
+    velocity = [after - before for before, after in zip(particle["position"], position)]
+    value = evaluate(position)
+    if value > particle["best_value"]:
+        best_position, best_value = position[:], value
     else:
-        return 0.01
-    
-    
-def gbest(generated_population):
-    pbest = []
-    for i in generated_population:
-        pbest.append(list(pbest(i)))
-        
-    for index in pbest:
-        if pbest.index(index) == 0:
-            gbest = pbest[0]
-        else:
-            if simple_evaluate(index) > simple_evaluate(gbest):
-                gbest = index
-    return gbest
+        best_position, best_value = pbest(particle), particle["best_value"]
+    return {"position": position, "velocity": velocity, "value": value,
+            "best_position": best_position, "best_value": best_value}
 
 
-best = gbest(pop)
-print(best)
-print(simple_evaluate(best))
+def run(population_size=20, iterations=100, seed=7):
+    if (not isinstance(population_size, int) or population_size < 1
+            or not isinstance(iterations, int) or iterations < 1):
+        raise ValueError("Swarm size and iteration count must be positive integers.")
+    rng = random.Random(seed)
+    swarm = population(population_size, rng)
+    best = gbest(swarm)
+    history = [best["value"]]
+    for _ in range(iterations):
+        # Every particle sees the same pre-move global memory during this iteration.
+        swarm = [new_particle(item, best["position"], rng) for item in swarm]
+        best = gbest(swarm)
+        history.append(best["value"])
+    return {"best_position": best["position"], "best_value": best["value"],
+            "history": history, "population": swarm,
+            "evaluations": population_size * (iterations + 1)}
 
-#update of particle velocity
-def new_velocity(particle, population):
-    r1 = random.random()
-    r2 = random.random()
-    vel = part[2]
-    new_v = w*np.array(vel) + c1*r1*(np.array(pbest(particle))-np.array(particle[1])) + c2*r2*(np.array(gbest(population))-np.array(particle[1]))
-    return new_v
 
-p = pop[0]
-vel = p[2]
-new_vel = new_velocity(p, pop)
-print(p)
-print(vel)
-print(new_vel)
+def plot_results(history):
+    import matplotlib.pyplot as plt
 
-#New Particle Position and New Particle
-def new_position(particle, population):
-    nvel = new_velocity(particle, population)
-    new = p[1] + nvel
-    return new
+    figure, axis = plt.subplots()
+    axis.plot(range(len(history)), history, label="Best observed fitness")
+    axis.set(xlabel="Iteration", ylabel="Credited fraction of requested time",
+             title="PSO time allocation")
+    axis.legend()
+    figure.tight_layout()
+    plt.show()
 
-def new_particle(particle, population):
-    new_p = [np.array(p[0]), new_position(particle,population), new_velocity(particle, population)]
-    return new_p
 
-pop1 = population(20)
-p1 = pop1[0]
-new_particle_ = new_particle(p1, pop1)
+def main():
+    parser = argparse.ArgumentParser(description="PSO for six time allocations sharing a 13-hour budget.")
+    parser.add_argument("--no-plot", action="store_true", help="Print results without opening a figure.")
+    args = parser.parse_args()
+    result = run()
+    for iteration in range(0, len(result["history"]), 10):
+        print(f"Iteration {iteration:3}: best observed fitness {result['history'][iteration]:.10f}")
+    print("Best allocation:", [round(value, 6) for value in result["best_position"]])
+    print(f"Allocated time: {math.fsum(result['best_position']):.10f} / {TIME_BUDGET:g}")
+    print(f"Best fitness: {result['best_value']:.10f}")
+    # This analytical reference is used for reporting only, never to guide the swarm.
+    print(f"Known model optimum: {71 / 78:.10f}; gap: {71 / 78 - result['best_value']:.3e}")
+    print(f"Objective evaluations: {result['evaluations']}")
+    if not args.no_plot:
+        plot_results(result["history"])
 
-print(p1)
-print()
-print(new_particle_)
 
-#Running the algorithm
-# making all again
-population1 = population(20)
-graph = []
-
-for i in range(100):
-    best = gbest(population1)
-    newPop = []
-    for j in population1:
-        new_particle_ = new_particle(j, population1)
-        newPop.append(new_particle_)
-    population1 = newPop
-    graph.append(evaluate(simple_evaluate(best)))
-    print(f'Best solution of the population: {best}')
-    print(f'Fitness value of the solution: {simple_evaluate(best)}')
-    print(sum(best))
-    
-#Ploting the solution
-plt.plot(graph)
-plt.title('Course use')
-plt.show()
+if __name__ == "__main__":
+    main()

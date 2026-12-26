@@ -5,6 +5,36 @@ See README.md for equations, configuration, and practical applications.
 API reference: https://neat-python.readthedocs.io/en/latest/xor_example.html
 """
 
+# CASE STUDY: EVOLVE A NEURAL NETWORK THAT SOLVES XOR
+#
+# PROBLEM AND INPUTS
+# XOR outputs 1 when exactly one of its two Boolean inputs is 1:
+#     Inputs     Expected
+#     (0, 0)        0
+#     (0, 1)        1
+#     (1, 0)        1
+#     (1, 1)        0
+# Every genome is evaluated on all four cases.
+#
+# DEFAULT EVOLUTION PARAMETERS
+# Population: 150; at most 300 generations; random seed: 7.
+# Stop when best fitness reaches 3.9, or when the generation budget is spent.
+# Start with two input pins, one sigmoid output, and no hidden nodes.
+# config-feedforward.ini controls mutation, crossover, and species formation.
+#
+# CANDIDATE FORMAT
+# A genome stores node genes and connection genes, including weights, biases,
+# and enabled flags; it can grow hidden structure during evolution.
+# Build its feedforward network, then network.activate((0.0, 1.0)) returns
+# a one-element output list such as [0.9]. Threshold at 0.5 for a digit 0 or 1.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Maximize fitness = 4 - sum_of_squared_output_errors over the four cases.
+# Constant output 0.5 scores 3.0; outputs [0.1, 0.9, 0.9, 0.1] score 3.96.
+# Output includes the winning genome, its topology summary, and four predictions.
+# This evolves both topology and weights; it uses no backpropagation.
+# All possible Boolean cases are used for fitness, with no held-out split.
+
 from pathlib import Path
 
 import neat

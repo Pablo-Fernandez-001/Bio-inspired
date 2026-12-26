@@ -1,9 +1,9 @@
 # Mathematics of Particle Swarm Optimization
 
-**Status:** `main.py` is currently empty; the existing course notebook contains
-the time-allocation implementation analyzed in sections 6–8. Sections 1–5 develop
-common PSO theory and are not a claim that every rule is implemented by the
-notebook. Return to the
+**Status:** `main.py` is a reviewed, executable time-allocation implementation.
+Sections 1–5 develop general PSO theory; sections 6–8 analyze the original course
+model and notebook. Section 9 maps the corrected code, historical memory, and
+added feasibility repair to their equations. Return to the
 [folder guide](README.md) or [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
 ## 1. Decisions, state, and memory
@@ -38,8 +38,8 @@ objective or an estimate of $\nabla f$.
 The [1995 Kennedy–Eberhart paper](https://staff.washington.edu/paymana/swarm/kennedy95-ijcnn.pdf)
 introduces PSO. [Shi and Eberhart's 1998 modification](https://doi.org/10.1109/ICEC.1998.699146)
 introduces inertia weighting; the explicit $\omega$
-form above should not be attributed unchanged to that original paper. Values
-and topology in the eventual course script must be checked rather than assumed.
+form above should not be attributed unchanged to that original paper. The local
+script uses inertia .8, both attraction coefficients .5, and a global topology.
 
 ## 3. One complete scalar iteration
 
@@ -122,7 +122,9 @@ Its fitness assumes the same proposed six-part allocation is compared with all
 three profiles. For task $j$ and profile $k$, credited time is
 $\min(x_j,H_{kj})$: extra time beyond that profile's requirement adds no benefit.
 The intended feasible region is $x_j\geq0$ and $\sum_jx_j\leq13$.
-The notebook's actual `evaluate()` and `evaluate_simple()` implement
+The notebook's actual `evaluate()` and `evaluate_simple()` implement the score
+below for its original inputs. The reviewed `evaluate(position)` uses the same
+benefit and over-budget penalty, but rejects negative or nonfinite coordinates:
 
 $$F(x)=\begin{cases}
 \displaystyle\frac1{39}\sum_{k=1}^3\sum_{j=1}^6\min(x_j,H_{kj}),
@@ -213,10 +215,80 @@ $x'=x+v'_a$ using one call to `new_velocity()`, while `new_particle()` calls
 $v'_a\ne v'_b$. Thus stored velocity need not equal the displacement that
 actually produced the stored position. A consistent PSO step computes one
 velocity, uses it for position, and stores that same vector. This is documented
-as a transcription concern; the notebook and empty Python file are preserved.
+as a notebook limitation; the original notebook is preserved, while the reviewed
+Python script computes a single proposal per move and stores the applied displacement.
 
 Finally, `graph` records the selected best **before** each move; the final
 post-move population is not included in that plotted sequence. The plot is not
 an archived best-so-far curve and need not be monotone. Evaluation is recomputed
 many times by helper calls, rather than cached once per particle, so the standard
 $N(G+1)$ call formula in section 5 is not the notebook's actual evaluation count.
+
+## 9. Corrected executable state, feasibility, and accounting
+
+The reviewed Python representation uses named fields rather than numeric list
+offsets. For particle $i$, `position` is $x_i$, `velocity` is its last applied
+displacement, `value` is cached $F(x_i)$, `best_position` is $p_i$, and
+`best_value` is cached $F(p_i)$. Initialize one feasible position, copy it into
+memory, and set velocity to zero. Randomness is local to `run()`.
+
+For maximization, the personal-memory update is
+
+$$p_i^{t+1}=\begin{cases}x_i^{t+1},&F(x_i^{t+1})>F(p_i^t),\\
+p_i^t,&\text{otherwise},\end{cases}\qquad
+g^{t+1}\in\operatorname*{argmax}_{p\in\{p_1^{t+1},\ldots,p_N^{t+1}\}}F(p).$$
+
+Ties keep the previous memory. Independent list copies prevent later movement
+or a caller modifying a returned best vector from changing the stored memory.
+`gbest()` returns a copied position plus its cached score. It is recomputed once
+after initialization and once after each complete swarm move, not inside every
+particle's velocity calculation.
+
+The raw velocity uses the same coefficients and scalar draws as the notebook:
+
+$$\widetilde v_i=.8v_i+.5r_1(p_i-x_i)+.5r_2(g-x_i),\qquad
+y_i=x_i+\widetilde v_i.$$
+
+All particles in one iteration use the same old $g$. Each particle independently
+draws its own two scalars $r_1,r_2$; all six coordinates of that particle share
+them. This differs from independently drawing each coordinate's attraction.
+For example, $x_j=1,v_j=.2,p_j=.5,g_j=0,r_1=.2,r_2=.8$ gives
+$\widetilde v_j=.16-.05-.4=-.29$.
+
+Unlike the notebook, the executable code repairs proposals before evaluation:
+
+$$a_{ij}=\max(0,y_{ij}),\qquad S_i=\sum_ja_{ij},\qquad
+x_i^{t+1}=\begin{cases}
+a_i,&S_i\leq13,\\
+\dfrac{13}{S_i}a_i,&S_i>13.
+\end{cases}$$
+
+When $S_i=0$, the first branch applies without division. Every repaired
+coordinate is nonnegative. In the second branch their sum is thirteen in exact
+arithmetic. Ratios between positive coordinates are preserved under that radial
+rescaling. It is not the Euclidean projection onto the feasible simplex and it
+does change the stochastic search trajectory. If floating-point rescaling leaves
+a tiny positive budget excess, the code removes it from the largest coordinate
+and moves that value one representable step toward zero.
+
+For proposal $(-2,10,4,2,3,1)$, clipping gives $(0,10,4,2,3,1)$, sum twenty.
+Rescaling yields $(0,6.5,2.6,1.3,1.95,.65)$, sum thirteen. The stored velocity
+is then
+
+$$v_i^{t+1}=x_i^{t+1}-x_i^t,$$
+
+so momentum reflects the displacement actually applied, including repair. It
+is not an independently redrawn velocity or an unrealized out-of-domain proposal.
+Initialization still samples from $[0,4)^6$ with rejection above the budget;
+four remains an initialization limit, not a permanent coordinate upper bound.
+
+Each accepted initial particle is evaluated once. Each subsequent move evaluates
+one new position and reuses both current and memory scores. Consequently
+$E=N+NG=N(G+1)$, exactly 2020 calls at $N=20,G=100$. Rejected initialization
+draws are not objective evaluations. History has $G+1=101$ archived-best scores,
+including initialization and the final post-move swarm, and cannot decrease.
+
+The checked seed-7 result is $F=0.8924314603$, below the independently derived
+optimum $71/78$. Its gap is approximately .017825, and its time allocation is
+feasible. This observation verifies a run under these rules; neither the repaired
+feasible state nor monotone memory proves global convergence in a finite budget.

@@ -13,6 +13,37 @@ Novel Immune-Inspired Algorithm for Anomaly Detection.
 https://doi.org/10.1007/11536444_12
 """
 
+# CASE STUDY: ASSIGN NORMAL/DANGEROUS CONTEXT TO AN ANTIGEN STREAM
+#
+# PROBLEM AND INPUTS
+# Observe the clean binary 8, a version with three flipped pixels, and an inverted
+# version. Each pattern is repeated twenty times, giving sixty stream records.
+# An antigen ID identifies the observed pattern; separate signals describe context.
+# The synthetic adapter uses mismatch fraction d relative to the known clean 8:
+#     PAMP = max(0, 2*d-1); danger = d; safe = 1-d.
+#
+# DEFAULT PARAMETERS
+# Ten cells; independent migration thresholds uniformly drawn from 3 to 10.
+# The demo uses random seed 7 and classifies MCAV > 0.5 as anomalous.
+# Per-observation accumulation:
+#     costimulation += 2*PAMP + danger + 2*safe
+#     mature        += 2*PAMP + danger - 3*safe
+#     semimature    += 3*safe
+#
+# STREAM AND RESULT FORMATS
+#     (antigen_id, PAMP, danger, safe)
+# Example clean record: ("Original 8", 0.0, 0.0, 1.0).
+# Example inverted record: ("Inverted 8", 1.0, 1.0, 0.0).
+# When a cell migrates, all IDs it collected receive that window's context.
+# The result maps each antigen ID to its mature-context fraction (MCAV).
+#
+# DECISION AND EXPECTED RESULT
+# MCAV = mature presentations / total presentations for that identifier.
+# Print the fraction and the threshold-based normal/anomalous decision.
+# Mixed windows and shared streams correlate votes: MCAV is not a calibrated
+# anomaly probability. Signals already encode similarity to the clean target;
+# this demonstrates context aggregation, not independent image learning.
+
 import random
 
 

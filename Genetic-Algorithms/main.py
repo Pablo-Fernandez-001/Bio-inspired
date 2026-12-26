@@ -1,5 +1,33 @@
 """Genetic search for group flights using the course's cost and waiting model."""
 
+# CASE STUDY: CHOOSE FLIGHTS FOR A GROUP MEETING IN ROME
+#
+# PROBLEM AND INPUTS
+# Six travelers must fly to FCO (Rome) and return to their original cities:
+#     Lisbon/LIS, Madrid/MAD, Paris/CDG, Dublin/DUB, Brussels/BRU, London/LHR.
+# flights.txt supplies origin, destination, departure, arrival, and ticket price.
+# One route option is represented as (departure_time, arrival_time, price).
+# Example format only: ("08:00", "10:00", 150).
+#
+# DEFAULT SEARCH PARAMETERS
+# Population: 100 schedules; elite fraction: 0.2; generations: 100.
+# Mutation probability per child: 0.05; random seed: 7.
+# Each gene's valid indices come from the number of options on its route.
+#
+# CANDIDATE FORMAT
+# A schedule has 12 integer genes, in the traveler order listed above:
+#     [outbound_0, return_0, outbound_1, return_1, ..., outbound_5, return_5]
+# Example: [1, 4, 3, 1, 8, 3, 6, 3, 2, 4, 5, 3].
+# The first pair selects Lisbon's second outward and fifth return option.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Minimize total ticket prices + total person-minutes waiting.
+# Outward waiting: latest group arrival minus each person's arrival time.
+# Return waiting: each person's departure minus the earliest group departure.
+# The implicit exchange rate is one currency unit per person-minute.
+# Output is a valid schedule, its decoded flights, ticket total, and objective.
+# Clock times are same-day values; the model does not enforce a visit duration.
+
 import csv
 from functools import cache
 import math

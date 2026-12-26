@@ -42,3 +42,12 @@ and update operational and mathematical guides. Preserve the PSO working file,
 course notebooks, datasets, supplemental algorithms, and dependencies. Verify
 the isolated suites, executable numerical demos, documentation links, and the
 clonal seed-7 baseline; report TensorFlow-dependent verification separately.
+
+PSO follow-up: review the now-completed course transcription while the learner
+works on Ant Colony. Reproduce import/evaluation faults first, retain the
+time-allocation objective and coefficients, implement historical memories and
+one velocity proposal per move, and document explicit nonnegative/budget repair.
+Use named state, cached scores, synchronous updates, local randomness, optional
+plotting, and an import-safe entry point. Update PSO/root guides without editing
+Ant Colony or the original notebook. Verify focused and combined suites, actual
+evaluation counts, the analytical fitness bound, feasible moves, and plotting.

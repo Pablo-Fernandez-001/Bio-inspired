@@ -5,6 +5,32 @@ The example uses only Python's standard library; see README.md for the equations
 Algorithm reference: https://abc.erciyes.edu.tr/pub/PsuedoCode.pdf
 """
 
+# CASE STUDY: MINIMIZE A MULTIMODAL FUNCTION WITH ARTIFICIAL BEES
+#
+# PROBLEM AND INPUTS
+# Search two continuous coordinates x and y in [-5.12, 5.12].
+# The Rastrigin cost has many local wells:
+#     f(position) = sum_j [position[j]^2 + 10*(1-cos(2*pi*position[j]))].
+# The known global minimum is f([0, 0]) = 0.
+#
+# DEFAULT SEARCH PARAMETERS
+# 30 food sources; 300 cycles; abandonment limit: 50 failed attempts.
+# Each cycle makes 30 employed and 30 onlooker attempts, then at most one scout
+# restart. The random seed is 7. Failure counts measure attempts, not cycles.
+#
+# CANDIDATE FORMAT
+# A position is [x, y]; a food source also stores cached cost and trials:
+#     {"position": [1.0, 0.0], "value": 1.0, "trials": 0}
+# A neighbor changes one coordinate using another source as a reference.
+# Proposed values are clipped to the coordinate bounds before evaluation.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Minimize cost, recruit onlookers toward better sources, and restart a stagnant
+# source as a scout. Preserve the best observed solution independently.
+# Output contains best_position, best_value, history, evaluations, scout_resets.
+# The optimizer can instead fit bounded parameters if given another objective;
+# the directly executed demonstration uses Rastrigin, not observational data.
+
 import math
 import random
 

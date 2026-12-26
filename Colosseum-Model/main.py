@@ -5,6 +5,38 @@ evaluates fighters against peers; a final knockout illustrates bracket effects.
 No third-party dependencies. See README.md for the equations and limitations.
 """
 
+# CASE STUDY: EVOLVE STRATEGIES BY COMPETING AGAINST EACH OTHER
+#
+# PROBLEM AND INPUTS
+# Fighters choose Rock, Paper, or Scissors using an inherited mixed policy.
+# An encounter uses expected utility, not one randomly sampled hand.
+# Payoff to the row strategy is:
+#                     Opponent
+#                  Rock  Paper  Scissors
+#     Rock           0    -1       1
+#     Paper          1     0      -1
+#     Scissors      -1     1       0
+#
+# DEFAULT EVOLUTION PARAMETERS
+# Twelve fighters; twenty reproductive generations; twelve tokens per genome.
+# League points: win=3, draw=1, loss=0; keep two elites; mutation chance: 0.4.
+# Parents come from the league's top half; random seed: 7.
+# A separate final knockout illustrates pairing and tie-lottery effects.
+#
+# CANDIDATE FORMAT
+#     {"id": "G0-N0", "genome": [6, 3, 3], "parents": ()}
+# Counts are [Rock, Paper, Scissors], so this fighter's probabilities are
+# [0.5, 0.25, 0.25]. Children sample twelve tokens from averaged parental policies.
+# A mutation transfers one token between actions, keeping the total unchanged.
+#
+# OBJECTIVE AND EXPECTED RESULT
+# Reproduction favors league points, then summed expected utility.
+# Output includes standings, duels, reproduction traces, and the final bracket.
+# Exploitability independently measures worst-opponent vulnerability; it does
+# not choose parents. Uniform [4,4,4] is unexploitable in this game, yet league
+# points need not favor it. A champion is relative to its opponents and rules.
+# "Colosseum" is this example's teaching name, not a standardized optimizer.
+
 import random
 
 
