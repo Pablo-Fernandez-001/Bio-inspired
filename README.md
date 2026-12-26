@@ -13,6 +13,61 @@ The goal is to understand how a problem is represented, how a solution is
 evaluated, and why each algorithm changes its candidates in a particular way.
 Documentation, code comments, and the extra examples use English.
 
+## Learn the algorithms without third-party libraries
+
+Every project now has an independent `from_scratch/` subfolder. Read its
+`README.md` and execute its `main.py` to follow the actual operators, scoring,
+updates, and data structures. These versions use only Python's standard library:
+`math` provides elementary functions, `random` provides draws, and ordinary lists
+and dictionaries hold algorithm state. No numerical or optimization package
+performs the algorithm, and the code does not import the parent implementation.
+
+Course versions retain the notebook's problem and explain corrections already
+made during review. A notebook is still the exact original reference; an
+optimized Python version intentionally does not preserve broken cells verbatim.
+The added projects implement their own mechanisms. Several were already written
+from scratch, so their independent copies keep the same algorithm rather than
+inventing an unnecessary new variant. All explanations and comments use English.
+
+| Project | Origin | Independent version |
+| --- | --- | --- |
+| Genetic Algorithms | Course section 2: flight choices | [Code and guide](Genetic-Algorithms/from_scratch/README.md) |
+| Differential Evolution | Course section 3: nutrient proportions | [Code and guide](Differential-Evolution/from_scratch/README.md) |
+| Artificial Neural Networks | Course section 4: digit classification | [Explicit forward/backward passes and Adam](Artifitial-Neural-Networks/from_scratch/README.md) |
+| Clonal Selection and immune extras | Course section 5 plus three supplements | [List-based image search and extras](Clonal-Selection-Algorithm/from_scratch/README.md) |
+| Particle Swarm Optimization | Course section 6: time allocation | [Code and guide](Particle-Swarm-Optimization/from_scratch/README.md) |
+| Ant Colony Optimization | Course section 7: both graph problems | [Code and guide](Ant-Colony-Optimization/from_scratch/README.md) |
+| NEAT | Supplement | [Explicit innovations, species, and reproduction](NEAT/from_scratch/README.md) |
+| Artificial Bee Colony | Supplement | [Code and guide](Artificial-Bee-Colony/from_scratch/README.md) |
+| NSGA-II | Supplement | [Code and guide](NSGA-II/from_scratch/README.md) |
+| CMA-ES | Supplement | [Explicit matrix operations and eigensolver](CMA-ES/from_scratch/README.md) |
+| Genetic Programming | Supplement | [Code and guide](Genetic-Programming/from_scratch/README.md) |
+| Island Model | Supplement | [Code and guide](Island-Model/from_scratch/README.md) |
+| Colosseum Model | Supplement | [Code and guide](Colosseum-Model/from_scratch/README.md) |
+| Optimization Benchmarks | Supplement: experiment workflow | [Code and guide](Optimization-Benchmarks/from_scratch/README.md) |
+
+For example, from the repository root:
+
+```powershell
+python -S -B Ant-Colony-Optimization/from_scratch/main.py
+python -S -B NEAT/from_scratch/main.py
+python -B -m unittest discover -s tests -p test_from_scratch.py -v
+```
+
+`-S` disables loading site-packages. The new tests also execute every teaching
+entry point this way from another working directory, including both ACO cases
+and the three immune extras. `python -B run_tests.py` includes the new suite as
+well as all existing project suites. The parent scripts retain their current
+interfaces and dependencies.
+
+The neural demo uses a tiny, explicitly labeled synthetic glyph dataset and
+smaller hidden layers so it can run offline. Local MNIST IDX files and the course
+784 -> 397 -> 397 -> 10 architecture are supported separately; a full pure-Python
+MNIST training run is much slower and has not been verified. The NEAT teaching
+variant also documents differences from NEAT-Python, rather than claiming exact
+library parity. CMA-ES retains full covariance and replaces NumPy linear algebra
+with visible list operations and Jacobi rotations.
+
 ## Mathematical development: equations, derivations, and assumptions
 
 Start with [Mathematical foundations and the full reading map](docs/MATHEMATICAL-FOUNDATIONS.md).

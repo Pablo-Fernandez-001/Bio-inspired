@@ -116,3 +116,28 @@
 - [x] Parse repository Python sources; check 171 local links across 30 guides,
   Markdown fences, display-math delimiters/braces, and edited-path whitespace.
   No full MNIST training, GitHub rendering check, or timing benchmark performed.
+
+## Independent teaching versions (2026-12-26)
+
+- [x] Add an independent from_scratch folder to all fourteen projects, keeping
+  all existing Python implementations, notebooks, inputs, and dependencies intact.
+- [x] Retain course problems and reviewed corrections; copy already explicit
+  standard-library implementations rather than invent unnecessary variants.
+- [x] Include both ACO graphs and all three immune extras. Remove plotting-only
+  dependencies; retain a shared flight dataset and use the teaching ABC in benchmarks.
+- [x] Implement list-based clonal display, dense forward/backward passes and
+  bias-corrected Adam, full-covariance CMA-ES with Jacobi rotations, and feedforward
+  NEAT with historical innovations, species, sharing, crossover, and topology growth.
+- [x] Document equations, operators, provenance, original/library differences,
+  execution, and limitations in fourteen new READMEs; link every parent and root README.
+- [x] Provide local raw/gzip MNIST IDX loading and an explicitly labeled small
+  synthetic offline demo; do not claim full MNIST training was performed.
+- [x] Eleven new tests pass both normally and with python -S, including execution
+  of eighteen teaching entry points from another working directory, gradient
+  checks, exact Adam updates, IDX validation, eigen reconstruction, convergence,
+  historical innovation semantics, and preservation of reviewed course models.
+- [x] Full runner: fifteen suites, 106 tests, 105 passed, one TensorFlow smoke
+  test skipped because TensorFlow is absent; no failures.
+- [x] Check 242 local links across 44 guides, Markdown/math delimiters, repository
+  Python syntax, and whitespace. Preserve original mixed README line endings.
+  Full MNIST training, GitHub rendering, and timing comparisons remain unchecked.

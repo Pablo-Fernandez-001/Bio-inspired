@@ -14,6 +14,16 @@ For fitness obtained by facing peers rather than counting bits, see the
 [competitive colosseum](../Colosseum-Model/README.md). Migration, competitive
 evaluation, and parent tournament selection are separate mechanisms.
 
+## Independent version from scratch
+
+For a version that exposes the algorithm using only Python's standard library,
+read [the from-scratch guide](from_scratch/README.md) and run
+`python -S -B Island-Model/from_scratch/main.py` from the repository root.
+The subfolder contains its own implementation; it does not import this folder's
+algorithm. The current implementation and original notebooks, where present,
+remain available for comparison. Its guide explains provenance, equations,
+changes from the original, and verification limits. No pip installation is needed.
+
 ## Run and files
 
 ```powershell

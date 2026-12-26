@@ -9,6 +9,16 @@ notebook data or copied cells disagree with them.
 **Mathematical development:** [Equations, derivations, and worked examples](MATHEMATICS.md).
 See also [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
+## Independent version from scratch
+
+For a version that exposes the algorithm using only Python's standard library,
+read [the from-scratch guide](from_scratch/README.md) and run
+`python -S -B Ant-Colony-Optimization/from_scratch/main.py` from the repository root.
+The subfolder contains its own implementation; it does not import this folder's
+algorithm. The current implementation and original notebooks, where present,
+remain available for comparison. Its guide explains provenance, equations,
+changes from the original, and verification limits. No pip installation is needed.
+
 ## What must be solved?
 
 Find a low-distance route from **A to D** in the four-node problem, or **A to E**

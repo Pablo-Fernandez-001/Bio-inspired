@@ -11,6 +11,16 @@ This folder starts with clonal selection and adds examples of three other
 immune-inspired algorithm families. All four use biological ideas, but they
 answer different computational questions.
 
+## Independent version from scratch
+
+For a version that exposes the algorithm using only Python's standard library,
+read [the from-scratch guide](from_scratch/README.md) and run
+`python -S -B Clonal-Selection-Algorithm/from_scratch/main.py` from the repository root.
+The subfolder contains its own implementation; it does not import this folder's
+algorithm. The current implementation and original notebooks, where present,
+remain available for comparison. Its guide explains provenance, equations,
+changes from the original, and verification limits. No pip installation is needed.
+
 ## Files and status
 
 | File | Purpose |

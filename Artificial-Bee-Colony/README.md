@@ -15,6 +15,16 @@ The executable demonstration minimizes two-dimensional **Rastrigin**, a function
 with many local minima and a known global minimum. A second worked application
 uses the same optimizer to fit a line to observations.
 
+## Independent version from scratch
+
+For a version that exposes the algorithm using only Python's standard library,
+read [the from-scratch guide](from_scratch/README.md) and run
+`python -S -B Artificial-Bee-Colony/from_scratch/main.py` from the repository root.
+The subfolder contains its own implementation; it does not import this folder's
+algorithm. The current implementation and original notebooks, where present,
+remain available for comparison. Its guide explains provenance, equations,
+changes from the original, and verification limits. No pip installation is needed.
+
 ## Files and commands
 
 | File | Purpose |

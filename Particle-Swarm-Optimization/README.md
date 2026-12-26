@@ -10,6 +10,16 @@ differences between the original notebook and the corrected implementation.
 See [shared mathematical foundations](../docs/MATHEMATICAL-FOUNDATIONS.md)
 for probability, constraints, and evaluation budgets.
 
+## Independent version from scratch
+
+For a version that exposes the algorithm using only Python's standard library,
+read [the from-scratch guide](from_scratch/README.md) and run
+`python -S -B Particle-Swarm-Optimization/from_scratch/main.py` from the repository root.
+The subfolder contains its own implementation; it does not import this folder's
+algorithm. The current implementation and original notebooks, where present,
+remain available for comparison. Its guide explains provenance, equations,
+changes from the original, and verification limits. No pip installation is needed.
+
 ## Problem and objective
 
 Allocate time to six tasks, subject to nonnegative quantities and a shared
