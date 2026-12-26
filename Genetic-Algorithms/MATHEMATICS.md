@@ -1,9 +1,9 @@
 # Mathematics of the flight-scheduling genetic algorithm
 
-Read the [implementation guide](README.md) for the transcription's current
-errors and the [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md) for
-probability notation. These equations describe the intended flight model;
-the existing script is not yet a reliable executable implementation of it.
+Read the [implementation guide](README.md) for execution and reviewed corrections,
+and the [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md) for probability
+notation. These equations describe the flight model implemented by the reviewed
+script. The original notebook is preserved for comparison.
 
 ## 1. Derive the representation from the decisions
 
@@ -54,9 +54,9 @@ With $N=100,e=0.2$, twenty survive directly and eighty children fill the rest.
 Two parents per child would mean 160 parent draws, or eight expected uses per
 eligible parent. Actual use varies; uniform draws can repeat a parent.
 
-The transcription's inclusive `randint(0, number_elitism)` instead draws among
-21 ranked candidates. Keeping twenty elites and allowing 21 possible parents
-are distinct rules. Neither is fitness-proportional roulette selection.
+The first transcription used inclusive `randint(0, number_elitism)`, allowing
+21 possible parents when twenty were retained. The reviewed script chooses
+only among retained elites. Neither rule is fitness-proportional roulette.
 
 If the same objective is deterministic and the best individual is retained
 unchanged, $\min J(P_{t+1})\leq\min J(P_t)$. This is the exact guarantee of
@@ -66,8 +66,8 @@ elitism; it does not imply improvement at every generation or global optimality.
 
 For cut $c$, single-point crossover produces
 $z_j=x_j$ for $j<c$, otherwise $z_j=y_j$. The script draws
-$c\in\{1,\ldots,10\}$ for length twelve; the usual set of all internal cuts
-would include eleven as well. A cut may separate one traveler's flight pair.
+$c\in\{1,\ldots,11\}$ for length twelve, including every internal cut.
+The earlier transcription excluded eleven. A cut may separate one traveler's flight pair.
 The representation permits this, even though it can disrupt a useful pairing.
 
 The intended course mutation chooses one uniformly random gene and, with
@@ -78,19 +78,21 @@ would bias the proposal toward higher table indices; the course notebook uses
 a downward move when possible and an upward move at the lower bound. Neither
 implies a preference for cheaper flights because table ordering is not the cost.
 
-The Python transcription currently returns `None` on the no-mutation branch
-and can create index ten. It also misindexes the waiting-time pass and uses
-`BRI` where the data has `BRU`. These are implementation faults, not alternative
-equations; consult the README before trying to run the intended model.
+The reviewed implementation always returns an independent child, fixes the
+outward/return indexing, uses `BRU`, and derives gene bounds from route lengths.
+These repairs correct implementation faults without changing the cost equation.
+For fixed-value genes, a selected mutation cannot move; the expectation of actual
+changes is then reduced by the fraction of such genes.
 
 ## 5. Cost, application, and what to measure
 
 Fitness takes $O(T)$ work for $T$ travelers; sorting costs $O(N\log N)$ per
-generation. A planned $G$-generation population evaluation costs $NG$ fitness
-calls before any extra reporting calls. The script returns the best from its
-last evaluated generation; its final newly produced population is not evaluated
-before that return. This explains why counting created children and evaluated
-solutions separately matters.
+generation. The reviewed implementation caches the scores of $E$ unchanged
+elites and evaluates every child, including the final generation. Thus $G$
+reproductive generations cost $N+G(N-E)$ objective calls before reporting.
+At defaults this is $100+100(100-20)=8100$. The best returned candidate has
+already been evaluated. Score reuse assumes a deterministic objective that
+does not modify its candidate; a noisy evaluator would need a different policy.
 
 The representation is useful for discrete selection from catalogs: schedules,
 assignments, or component choices. To apply it elsewhere, first replace the

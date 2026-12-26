@@ -20,7 +20,7 @@ are retained and used to build the next generation.
 
 | File | Purpose |
 | --- | --- |
-| [main.py](main.py) | Python transcription with intermediate prints and the genetic search |
+| [main.py](main.py) | Reviewed, import-safe flight loading, genetic search, and final reporting |
 | [Course_code_to_colab.ipynb](Course_code_to_colab.ipynb) | Course notebook explaining the steps in separate cells |
 | [flights.txt](flights.txt) | Available flights: origin, destination, departure, arrival, price |
 
@@ -36,9 +36,8 @@ The numbers are indices into the flight lists, not airport codes or prices.
 For example, `[1, 4, ...]` selects the second outbound option and fifth return
 option for the first traveler. Indices start at zero.
 
-`domain = [(0, 9)] * (len(people) * 2)` gives each gene the allowed range 0–9.
-This assumes every route has ten available options; changing the data may
-require changing the domain too.
+`flight_domain(flights)` derives each gene's bounds from its route's option count.
+The included data gives indices 0-9; different route lengths are supported.
 
 The `flights` dictionary groups options by `(origin, destination)`. Each option
 stores `(departure, arrival, price)`, making the selected flight easy to retrieve.
@@ -65,60 +64,63 @@ currency conversion or a full travel-planning model.
 
 ## Functions and search steps
 
-| Function | What it does | Why it is needed |
-| --- | --- | --- |
-| `print_schedule()` | Prints the flights selected by a schedule | Turns numeric genes into a readable itinerary |
-| `get_minutes()` | Converts a time string into minutes after midnight | Allows the objective to compare times numerically |
-| `fitness_function()` | Calculates ticket cost plus waiting | Gives selection a way to compare schedules |
-| `mutation()` | Is intended to adjust one randomly chosen flight index | Explores a nearby schedule |
-| `crossover()` | Joins a prefix of one parent with a suffix of another | Reuses parts of existing schedules |
-| `genetic_algorithm()` | Creates, evaluates, selects, and reproduces candidates | Repeats the search over multiple generations |
+| Function | Responsibility |
+| --- | --- |
+| `load_flights(path)` | Read and validate CSV data; default path is beside the script |
+| `flight_domain(flights)` | Derive valid indices from actual route lengths |
+| `selected_flights(schedule, flights)` | Decode and validate each outward/return pair |
+| `get_minutes(hour)` | Cache repeated clock-time conversions |
+| `fitness_function(schedule, flights)` | Compute ticket cost plus waiting, without printing |
+| `mutation(domain, schedule, probability, rng)` | Return an independent child with at most one bounded one-step mutation |
+| `crossover(domain, first, second, rng)` | Combine parents at any internal chromosome cut |
+| `genetic_algorithm(domain, objective, ...)` | Search with local randomness and cached elite scores |
+| `print_schedule(schedule, flights)` | Display the final itinerary separately from evaluation |
 
-One generation evaluates the population, sorts candidates by increasing cost,
-keeps an elite group, and fills the population using crossover and mutation.
-Elitism protects useful schedules from being lost while new ones are explored.
+The objective is supplied explicitly, for example
+`lambda schedule: fitness_function(schedule, flights)`. File loading is explicit;
+importing the module performs no search, data loading, or printing.
 
 ## Parameters in this file
 
-| Setting | Meaning |
+| Setting | Default |
 | --- | --- |
-| Population size `100` | Number of schedules explored together |
-| Elitism `0.2` | Keeps 20% of the population before reproduction |
-| Mutation probability `0.05` | Intended probability of changing one gene in a new child |
-| Global generations `500` | Default used by the function definition |
-| Final call uses `100` generations | Overrides that default for the actual call at the bottom |
+| Population size | 100 |
+| Elitism | 0.2, retaining 20 parents |
+| Mutation probability per child | 0.05 |
+| Reproductive generations | 100 |
+| Local random seed | 7 |
 
-More generations or candidates increase the work performed; they do not prove
-that a globally optimal schedule has been found.
+Elite count is `floor(elitism * population_size)` and must leave at least one
+elite and room for children. Parent draws use only those elites. Unchanged
+elite scores are reused; new children are evaluated immediately, including the
+final generation. For deterministic fitness, objective calls are
+`N + G*(N-E)`, or 8,100 at defaults, plus one final reporting call in `main()`.
 
-## Execution context and current limitations
+## Running and verification
 
-The script opens `./flights.txt`, relative to the working directory. Its expected
-launch location is therefore this folder:
+From the repository root:
 
 ```powershell
-cd Genetic-Algorithms
-python main.py
+python Genetic-Algorithms/main.py
+python -B -m unittest discover -s Genetic-Algorithms -v
 ```
 
-This is the expected path setup, not a claim that the transcription is fixed.
-The current `main.py` has issues that can prevent completion:
+The same script also works when launched from another directory because its
+data path is resolved relative to the file. Tests cover the included routes,
+outward/return indexing, exact waiting cost, mutation bounds, repeatability,
+best-evaluated reporting, and invalid settings.
 
-- Brussels is written as `BRI` in `people`, while the data uses `BRU`.
-- The second loop in `fitness_function()` starts its index at `1` instead of `-1`,
-  which shifts choices and eventually accesses beyond the schedule.
-- `mutation()` can return `None` when no mutation occurs. Its increment logic can
-  also move an index beyond the allowed upper bound.
-- `print_schedule()` uses the same index for a traveler's outbound and return
-  choices instead of advancing to the return gene.
+## Corrections relative to the first transcription
 
-The notebook is useful for comparing those sections with the transcription.
-Its flight path is `/content/flights.txt`, so a Colab session needs the file
-uploaded there or the path adapted. Times are treated as same-day clock values;
-overnight travel and time zones are not modeled.
+The Python implementation now uses Brussels code `BRU`, separate outward and
+return genes, and the intended bounded mutation from the notebook. No-mutation
+returns a copy rather than `None`. Parent selection excludes the old extra
+rank, and crossover permits every internal cut. Repeated debug prints and
+unused imports are removed.
 
-Once the transcription is corrected, the intended result is a readable schedule
-and its combined cost, not a classification label or an accuracy percentage.
+The course notebook is unchanged. Its Colab data path still needs adapting when
+used elsewhere. The model still assumes same-day clock times; overnight dates,
+time zones, accommodation, and a required visit duration are not represented.
 
 ## Equations, with the corresponding code
 
@@ -156,8 +158,8 @@ value intended by `fitness_function()`; select smaller `J`.
 Worked example with two travelers: outbound arrivals are 10:00 and 11:00,
 return departures are 17:00 and 18:30, and total tickets cost 400. Then
 `A=660`, `D=1020`, `W=(60+0)+(0+90)=150`, and `J=400+150=550`.
-The current index error must be corrected before the script implements this
-calculation reliably.
+The reviewed `fitness_function()` implements this calculation with correct
+outward and return indices.
 
 In a real model one might choose `J = alpha*C + beta*W`, with units and weights
 representing the actual tradeoff. Those weights are an extension, not current
@@ -180,14 +182,12 @@ Cutting at an odd position can mix a traveler's outbound and return choices;
 the representation allows that.
 
 The notebook's intended mutation decreases an index by one when it is above
-the lower bound, otherwise increases it by one. The transcription differs, as
-listed above. The probability applies to the child as a whole, after choosing
-one gene; it is not a 5% probability independently applied to all 12 genes.
+the lower bound, otherwise increases it by one. Fixed-value genes stay unchanged.
+The probability applies to the child as a whole, with one gene selected when
+mutation occurs; it is not applied independently to all twelve genes.
 
-The script draws parent indices uniformly from `0` through `elite_count`,
-inclusive. For `elite_count=20`, that includes rank 21 as a possible parent;
-it is not exactly sampling only the 20 preserved elites. This is also not
-roulette-wheel selection: no probability proportional to fitness is calculated.
+The script chooses uniformly among the preserved elites, with replacement.
+This is truncation-based parent selection, not fitness-proportional roulette.
 
 ## Applications and when this representation helps
 
@@ -203,7 +203,7 @@ algorithm is necessary.
 
 ## How to evaluate changes
 
-Run multiple seeds after correcting the transcription, compare the best and
+Run multiple seeds using `genetic_algorithm(..., seed=...)`, compare the best and
 typical costs, and count objective evaluations. A good-looking single schedule
 does not establish optimality. Verify every selected index and route exists,
 and check the time assumptions before trusting the score.

@@ -6,37 +6,36 @@ cells; those families are implemented separately in the [Extra] files.
 
 import argparse
 import random
+
 import numpy as np
 
 # The antigen is the known target, flattened from 11 rows into 121 binary pixels.
 # This optimizes one image; it does not train a classifier for digits 0 through 9.
-number = [0,0,0,0,0,0,0,0,0,0,0,
-            0,0,0,1,1,1,1,1,0,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,0,1,1,1,1,1,0,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,1,0,0,0,0,0,1,0,0,
-            0,0,0,1,1,1,1,1,0,0,0,
-            0,0,0,0,0,0,0,0,0,0,0]
+number = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0,
+    0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+]
+
 
 # Keep the course's function names so each step can be compared with the notebook.
 def antibody():
-    positions = []
     # Random images provide starting candidates without building the answer into them.
-    for _ in range(len(number)):
-        positions.append(random.randint(0,1))
-    return positions
+    return [random.randint(0, 1) for _ in number]
+
 
 def population(quant):
     if not isinstance(quant, int) or quant < 0:
         raise ValueError("Population size must be a nonnegative integer.")
-    individuals = []
-    for _ in range(quant):
-        individuals.append(antibody())
-    return individuals
+    return [antibody() for _ in range(quant)]
 
 
 def affinity(antibody, antigen):
@@ -44,27 +43,18 @@ def affinity(antibody, antigen):
     # Unequal lengths would otherwise ignore target pixels or raise an index error.
     if not antibody or len(antibody) != len(antigen):
         raise ValueError("Antibody and antigen must have the same nonzero length.")
-    score = 0
-    count = 0
-    while count < len(antibody):
-        if antibody[count] == antigen[count]:
-            score += 1
-        count += 1
-    return score
+    return sum(pixel == target for pixel, target in zip(antibody, antigen))
 
 def affin_antibodies(pop_antibodies):
     # Carry score and pattern together so sorting cannot separate their association.
-    scored = []
-    for candidate in pop_antibodies:
-        scored.append([affinity(candidate, number), candidate])
-    return scored
+    return [[affinity(candidate, number), candidate] for candidate in pop_antibodies]
 
 
-def selected(affinity, numberAB):
+def selected(scored_antibodies, selected_count):
     """Select by score only, leaving equal-score candidates in their original order."""
-    if not isinstance(numberAB, int) or not 1 <= numberAB <= len(affinity):
+    if not isinstance(selected_count, int) or not 1 <= selected_count <= len(scored_antibodies):
         raise ValueError("Select between 1 and the number of available candidates.")
-    return sorted(affinity, key=lambda pair: pair[0], reverse=True)[:numberAB]
+    return sorted(scored_antibodies, key=lambda pair: pair[0], reverse=True)[:selected_count]
 
 
 def cloning(clone_count, bests):
@@ -120,16 +110,19 @@ def run_algorithm(generations=100, population_size=30, selected_count=4, clone_c
             or not 1 <= clone_count <= population_size or not 0 <= factor <= 1):
         raise ValueError("Use positive counts, selection/clones within population size, and factor in [0,1].")
     pop = population(population_size)
-    best_score, initial_best = selected(affin_antibodies(pop), 1)[0]
+    scored = affin_antibodies(pop)
+    best_score, initial_best = max(scored, key=lambda pair: pair[0])
     best = initial_best[:]
     history = [{"generation": 0, "current_best": best_score, "best_so_far": best_score}]
     for generation in range(1, generations+1):
-        bests = selected(affin_antibodies(pop), selected_count)
+        bests = selected(scored, selected_count)
         clones = cloning(clone_count, bests)
         pop = hypermutation(clones, factor)
         # Fresh antibodies maintain exploration. The exact clone budget keeps size constant.
         pop.extend(population(population_size-len(pop)))
-        current_score, current_best = selected(affin_antibodies(pop), 1)[0]
+        # Carry evaluated scores into the next generation instead of scoring unchanged pixels again.
+        scored = affin_antibodies(pop)
+        current_score, current_best = max(scored, key=lambda pair: pair[0])
         if current_score > best_score:
             best_score, best = current_score, current_best[:]
         history.append({"generation": generation, "current_best": current_score, "best_so_far": best_score})

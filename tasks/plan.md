@@ -33,3 +33,12 @@ identities and convergence claims. Cover all four immune families. Document
 the empty PSO course placeholder without implementing it. Link every folder guide
 and the main index, verify worked numbers and local links, and preserve all
 learner-owned Python transcriptions.
+
+Course cleanup follow-up: while the learner continues PSO, review only the
+genetic, differential, neural, and clonal main.py implementations. Keep the
+course objective/architecture/operator choices, reproduce existing faults with
+tests, separate reusable functions from CLI execution, remove repeated work,
+and update operational and mathematical guides. Preserve the PSO working file,
+course notebooks, datasets, supplemental algorithms, and dependencies. Verify
+the isolated suites, executable numerical demos, documentation links, and the
+clonal seed-7 baseline; report TensorFlow-dependent verification separately.

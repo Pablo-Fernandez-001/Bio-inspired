@@ -1,6 +1,6 @@
 # Mathematics of differential evolution and the food model
 
-The [README](README.md) identifies unresolved transcription errors. The
+The [README](README.md) explains execution and corrected transcription errors. The
 derivations here distinguish the intended nutrient objective, the course's
 variation rule, and standard DE. See also the
 [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
@@ -86,16 +86,20 @@ equal target coordinates numerically.
 
 Greedy replacement in this script is
 $x_i^{t+1}=u_i$ if $f(u_i)<f(x_i^t)$, otherwise $x_i^t$.
-If implemented with valid fixed target comparisons, each retained target cost
-cannot worsen. The script currently removes and appends while traversing its
-population, so a clean synchronous-generation interpretation is not justified.
+Each retained target cost cannot worsen. The reviewed script creates the whole
+next population separately, using old-generation targets and donors. Cached
+parent scores avoid repeated evaluation, and every target receives exactly one
+trial per generation. The old remove/append traversal has been corrected.
 
 Initialization samples coordinates in $[0,200)$, but mutation does not enforce
 that range. Initialization bounds alone are not search constraints. Negative
 food quantities invalidate the mixing interpretation; zero $S$ invalidates the
 ratio. A constrained implementation must choose a repair, rejection, or feasible
-parameterization and explain its effect on proposals. The present script also
-has nested-list donor selection and a shadowed `sum` name, documented separately.
+parameterization and explain its effect on proposals. The current evaluator
+rejects negative or nonfinite quantities and zero nutrient mass. The course's
+absolute-difference proposals preserve nonnegativity from valid nonnegative
+parents, but still impose no portion cap. Nested-list donor selection and the
+shadowed `sum` name are corrected; all donor individuals are distinct by identity.
 
 ## 5. Application and interpretation
 

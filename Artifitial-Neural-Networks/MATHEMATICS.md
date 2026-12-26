@@ -1,8 +1,9 @@
 # Mathematics of the MNIST dense network
 
-Read the [README](README.md) for environment and transcription limitations.
-These notes derive the computations represented by the network; they do not
-claim that the current course script runs without the documented corrections.
+Read the [README](README.md) for environment and verification limits. These notes
+derive the unchanged network computations in the reviewed script. Preprocessing
+has offline tests; full training still requires TensorFlow and MNIST, and has
+not been rerun in the current environment.
 Notation prerequisites are in the [shared foundations](../docs/MATHEMATICAL-FOUNDATIONS.md).
 
 ## 1. Input representation and trainable dimensions

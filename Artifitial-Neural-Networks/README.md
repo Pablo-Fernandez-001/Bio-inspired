@@ -32,7 +32,7 @@ knows a fixed 8 and searches for a matching binary image.
 3. `astype('float32')` prepares floating-point inputs for the numerical operations.
 4. Dividing by `255` maps pixel values from 0–255 to 0–1. It rescales brightness;
    it does not turn grayscale images into binary pixels.
-5. `to_categorical()` turns an integer label into a one-hot vector. For example,
+5. `prepare_labels()` turns an integer label into a one-hot vector. For example,
    digit 3 becomes `[0, 0, 0, 1, 0, 0, 0, 0, 0, 0]`.
 
 The one-hot format matches the ten output units and the chosen
@@ -68,46 +68,64 @@ training objective; higher accuracy means more correct training predictions.
 Neither alone proves good performance on unseen images. There is no validation
 split or early-stopping step configured in this example.
 
-`network.evaluate(xtest, ytest)` reports loss and accuracy on the held-out test
-set. `network.predict(xtest)` returns ten output values for each image.
+`model.evaluate(test_x, test_y)` reports loss and accuracy on the held-out test
+set. `model.predict(test_x[:1])` computes ten outputs for one illustrative image.
 `np.argmax(predictions[0])` selects the class index with the largest output for
 the first image. For one-hot labels, `np.argmax(ytest[0])` recovers the true class.
 
 Softmax outputs are model scores interpreted as class probabilities; the largest
 value does not guarantee that the prediction is correct.
 
-## Predicting a separate image
+## Running and predicting a separate image
 
-The final section expects `/content/digit.png`, which is not included in this
-repository. It loads that image using OpenCV, resizes it to 28 x 28, converts it
-to grayscale, reshapes it to `(1, 784)`, and normalizes it before prediction.
+Use a Python environment compatible with the TensorFlow release you install.
+The training dependencies are TensorFlow and NumPy. Matplotlib is required for
+plots; OpenCV is required only for `--image`. TensorFlow is not pinned or
+installed automatically by this refactor.
 
-The first dimension `1` means one image in the prediction batch. Its foreground,
-background, placement, and appearance should resemble the training examples;
-resizing alone does not guarantee that an arbitrary photo matches MNIST.
+```powershell
+python Artifitial-Neural-Networks/main.py --help
+python Artifitial-Neural-Networks/main.py --epochs 1 --no-plot
+python Artifitial-Neural-Networks/main.py --image path/to/digit.png
+python -B -m unittest discover -s Artifitial-Neural-Networks -v
+```
 
-## Environment and current transcription limits
+Default training still uses fifty epochs and batches of 128. `--epochs` and
+`--batch-size` allow explicit training budgets. MNIST may download on the first
+training run. `--image` is optional; no hardcoded `/content/digit.png` is needed.
+The image must exist and decode successfully before training begins.
 
-The imports use TensorFlow/Keras, NumPy, Matplotlib, and OpenCV. MNIST loading
-may download data. The example also imports `google.colab.patches.cv2_imshow`,
-which assumes a Google Colab environment; the file is not directly portable to
-an ordinary local Python environment as written.
+`load_image()` loads grayscale pixels, resizes to 28 by 28, and calls the same
+`prepare_images()` used for MNIST. Its result has shape `(1,784)` and float32
+values in [0,1]. Foreground polarity, placement, and background still need to
+match the training distribution; resizing alone does not provide that match.
 
-Read the notebook in order to follow the stages. The current `main.py` also
-contains specific transcription issues:
+## Function boundaries and checked behavior
 
-- `np.array_test[ytest[0]]` refers to a NumPy attribute that does not exist; the
-  notebook uses `np.argmax(y_test[0])` to inspect the true label.
-- `xtest[0].reshape[28,28]` indexes the reshape method instead of calling it;
-  the notebook uses `reshape(28,28)`.
-- The first displayed image uses index `0` while its title reads label index `2`.
-- `keras.utils.np_utils` is an older import used by the course material, and the
-  repository does not pin a compatible TensorFlow/Keras environment.
-- The external image must exist and load successfully before its dimensions or
-  pixels can be processed.
+| Function | Responsibility |
+| --- | --- |
+| `prepare_images(images)` | Validate raw batches, flatten, and normalize |
+| `prepare_labels(labels)` | Validate digit labels and produce ten-column one-hot arrays |
+| `build_model()` | Build and compile the unchanged dense architecture |
+| `load_image(path)` | Validate and preprocess an optional external image |
+| `run(epochs, batch_size, seed)` | Load MNIST, train, evaluate, and return model and diagnostics |
+| `plot_results(result)` | Display training curves and a correctly paired example/label |
+| `main()` | Parse command-line arguments and print results |
 
-This guide explains the model and its current files; it does not claim that the
-transcription has been repaired or the model has been retrained and benchmarked.
+Importing the module only requires NumPy: it does not download MNIST, initialize
+TensorFlow, train a network, or open figures. TensorFlow and plotting imports
+occur at their execution boundaries. `keras.Input` and `tensorflow.keras`
+replace mixed/legacy Keras imports; NumPy implements the same one-hot encoding
+without `np_utils`. The invalid NumPy attribute, reshape-method indexing, and
+mismatched example label are corrected. See the
+[official Sequential documentation](https://www.tensorflow.org/api_docs/python/tf/keras/Sequential)
+and [seed utility](https://keras.io/api/utils/python_utils/).
+
+Offline tests verify shapes, labels, pixel scaling, invalid input, and image
+loading. A real model-construction and one-batch training test runs when
+TensorFlow is installed and is explicitly skipped otherwise. No full MNIST
+training result is claimed for this refactor because the current environment
+does not contain TensorFlow. The original notebook remains unchanged.
 
 ## The equations behind each stage
 
@@ -122,7 +140,7 @@ y_c = 1 if c == k, otherwise 0, for c in {0, ..., 9}
 
 A pixel of 128 becomes approximately `0.502`. The label 3 activates output
 position 3 in a ten-element vector. This is the role of normalization and
-`to_categorical()`; the original label is not divided by 255.
+`prepare_labels()`; the original label is not divided by 255.
 
 ### Dense layers and ReLU
 

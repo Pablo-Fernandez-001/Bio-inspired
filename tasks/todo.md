@@ -47,3 +47,27 @@
 - [x] Change documentation only. No Python algorithm, dependency, test, or
   course notebook was modified by this follow-up; prior suite results above
   remain historical results rather than a new full-suite execution.
+
+## Course code cleanup (2026-12-25)
+
+- [x] Reproduce genetic, differential, and neural import failures with tests
+  before changing implementations; keep PSO out of the edit scope.
+- [x] Genetic: explicit route loading, correct indices and Brussels code,
+  bounded copy-on-mutation, elite-only parent selection, cached elite scores,
+  reusable time conversions, final evaluated best, and separate reporting.
+- [x] Differential: silent validated nutrient scoring, distinct donor identities,
+  snapshot generations, cached parent scores, local random state, and optional
+  plotting; retain the course's absolute difference and no forced coordinate.
+- [x] Neural: reusable validated preprocessing, unchanged dense architecture,
+  lazy TensorFlow/plotting/image dependencies, portable image handling, explicit
+  training budget, correct example labels, and an import-safe entry point.
+- [x] Clonal: simplify loops, reuse evaluated affinities, and avoid sorting for
+  a single maximum. Complete seed-7 result matches the pre-cleanup baseline.
+- [x] Update root/folder READMEs and affected mathematical guides; retain the
+  derivations and distinguish original mistakes from current behavior.
+- [x] Run all 12 isolated suites: 73 tests discovered, 72 pass, one TensorFlow
+  model/training smoke test skipped because TensorFlow is not installed.
+  Genetic and differential demos execute; neural CLI help works without TensorFlow.
+- [x] Four edited scripts parse; all 150 local documentation links resolve.
+  Whitespace checks pass for edited paths; the learner's ongoing PSO diff is
+  intentionally excluded. No full MNIST training or timing benchmark performed.

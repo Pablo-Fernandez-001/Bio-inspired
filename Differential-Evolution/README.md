@@ -58,10 +58,10 @@ not determine a unique portion size, total calories, or a balanced diet.
 | --- | --- |
 | `combination()` | Creates five random starting quantities, each from 0 up to but excluding 200 |
 | `population(num)` | Creates several candidate meals |
-| `divergence(dish, show=True)` | Scores a candidate and optionally prints its nutrient proportions |
-| `select3(parental, population)` | Is intended to select three other distinct vectors |
-| `mutation(parentalVector, three)` | Builds a trial vector using those vectors and the parent |
-| `bestVector(pop)` | Returns the candidate with the smallest error |
+| `divergence(dish, show=False)` | Scores a candidate and optionally prints its nutrient proportions |
+| `select3(parental, population)` | Selects three distinct individuals excluding the target by identity |
+| `mutation(parental_vector, three)` | Builds a trial vector using those vectors and the parent |
+| `best_vector(pop)` | Returns the candidate with the smallest error |
 
 For each parent, the example chooses vectors `A`, `B`, and `C`. At each coordinate,
 it either creates a value from these vectors or keeps the parent's value:
@@ -93,29 +93,37 @@ The intended output is the best quantity vector, its divergence, and a plot
 of divergence over iterations. A falling score means closer target proportions,
 not improved classification accuracy.
 
-## Current transcription status
+## Execution and reviewed status
 
-The example imports Matplotlib for plotting, but the current `main.py` needs
-corrections before its complete search can be demonstrated reliably:
+```powershell
+python Differential-Evolution/main.py
+python Differential-Evolution/main.py --no-plot
+python -B -m unittest discover -s Differential-Evolution -v
+```
 
-- `import matplotlib as plt` does not import the `pyplot` functions used later.
-- `sum = sum(dish)` inside `divergence()` shadows Python's `sum` function and raises
-  an error when the function is called.
-- `random.choices(p2)` returns a list containing a vector; the later code expects
-  a vector directly. The notebook uses `random.choice(p2)`.
-- The nutrient coefficients differ between the notebook and the transcription,
-  including rice carbohydrate and bean lipid coefficients, so their scores differ.
-- The loop removes and appends population members while iterating over the same
-  list, which can change which candidates are processed during that pass.
+Importing the file performs no search or plotting. `run()` uses a local random
+generator and returns `best_vector`, `best_value`, `history`, and
+`evaluations`. History includes initialization and each completed generation.
+Matplotlib is imported only when a plot is requested.
 
-Both versions leave quantity constraints after mutation largely unspecified.
-The initial range below 200 does not cap later values. A zero nutrient total
-would also make percentage calculation undefined. The notebook's printed protein
-and lipid labels are swapped, although its score uses their corresponding variables.
+Donor selection now samples three distinct individuals without replacement and
+excludes the target by identity, so equal-valued individuals remain eligible.
+Evaluation validates five finite nonnegative quantities and positive modeled
+nutrient mass. It is silent unless `show=True`. Each target is processed once
+against a snapshot of the old population, with cached parent scores.
 
-Read the notebook cells in order to study the intended process, and compare
-these sections while transcribing. This guide describes these issues without
-changing the implementation.
+The absolute-difference donor and absence of a forced crossover coordinate are
+preserved. Initial quantities are below 200, but later quantities are not capped.
+This is still a ratio-matching demonstration, not a constrained dietary model.
+The original nutrient coefficients are retained; the notebook uses different
+rice carbohydrate and bean lipid values, as detailed below.
+
+The earlier nested-list donor bug, shadowed `sum`, in-loop population mutation,
+and incorrect plotting import are corrected. Five tests cover the nutrient
+calculation, scale invariance, donor identity, exact course mutation, repeatable
+search, and objective accounting. With five candidates and 150 generations,
+the run makes `5*(150+1)=755` objective calls. The final printed breakdown
+adds one reporting evaluation.
 
 ## Nutrient equations and units
 

@@ -485,6 +485,13 @@ does not make these performance criteria interchangeable.
 
 ## Original sources and adaptation boundaries
 
+The professional cleanup retains the same clonal functions, bit sequence,
+selection/clone/mutation rules, archive, and seeded search trajectory. Score
+lists are carried into the next generation instead of recomputing affinities
+for unchanged candidates; a linear maximum replaces sorting when only one best
+candidate is needed. Existing regression tests pass, and the complete seed-7
+result was compared with the pre-cleanup result, including population and history.
+
 The mechanisms are introduced in [negative selection by Forrest and colleagues](https://www.cs.unm.edu/~forrest/publications/virus.pdf),
 [immune networks by de Castro and von Zuben](https://doi.org/10.1142/S1469026801000238),
 and [dendritic cells by Greensmith, Aickelin, and Cayzer](https://doi.org/10.1007/11536444_12).

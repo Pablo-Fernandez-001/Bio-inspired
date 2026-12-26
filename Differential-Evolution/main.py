@@ -1,172 +1,136 @@
+"""Food mixing with the course's absolute-difference DE variant."""
+
+import argparse
+import math
 import random
-import matplotlib as plt
- 
-CR = 0.5 #crossover probability
-F = 0.8 #diferention
-
-'''
-
-the vector's body
-[chicken breast's percent, Sweet potato's percent, Brown rice's percent. Egg's percent, Beans' percent]
 
 
-we must to find the best solution of each one, to have a good meal with the best percents, the problem wants:
-    - 30% of protein
-    - 15% of lipids
-    - 55% of carbohydrates
-
-'''
-
-
-# combinations
-def combination():
-    items = []
-    for i in range(5):
-        quant = random.randint(0,199) + random.random()
-        items.append(quant)
-    return items
+CR = 0.5
+F = 0.8
+FOODS = ("Chicken", "Sweet potato", "Brown rice", "Egg", "Beans")
+# Rows give grams of each nutrient per gram of the five foods.
+NUTRIENTS = (
+    (0.05, 0.24, 0.20, 0.015, 0.29),
+    (0.23, 0.02, 0.026, 0.13, 0.095),
+    (0.05, 0.00, 0.01, 0.089, 0.014),
+)
+TARGET = (55.0, 30.0, 15.0)
 
 
-# combination() -> to show the vectors to work
+def combination(rng=random):
+    return [200 * rng.random() for _ in FOODS]
 
-#Population of vectors
-def population(num):
-    pop = []
-    for i in range(num):
-        pop.append(combination())
-    return pop
 
-pop = population(10) #to start with a number of population
+def population(num, rng=random):
+    if not isinstance(num, int) or num < 1:
+        raise ValueError("Population size must be a positive integer.")
+    return [combination(rng) for _ in range(num)]
 
-# showing each one of vectors inside the popoulation
-for i in pop:
-    print(i)
-    
 
-#Making each dish with the percents than we want
-def divergence (dish, show=True):
-    carbs = dish[0]*0.05 + dish[1]*.24 + dish[2]*0.2 + dish[3]*0.015 +dish[4]*0.29
-    prots = dish[0]*0.23 + dish[1]*.02 + dish[2]*0.026 + dish[3]*0.13 +dish[4]*0.095
-    lips = dish[0]*0.05 + dish[1]*.0 + dish[2]*0.01 + dish[3]*0.089 +dish[4]*0.014
-    
-    
-    total = carbs + lips + prots
-    sum = sum(dish)
-    
-    porcCarb = (carbs/total)*100
-    porcProt = (prots/total)*100
-    porcLips = (lips/total)*100
-    
-    difCarb = abs(porcCarb-55)
-    difProt = abs(porcProt-30)
-    difLips = abs(porcLips-15)
-    
+def nutrient_percentages(dish):
+    if (len(dish) != len(FOODS)
+            or any(not math.isfinite(value) or value < 0 for value in dish)):
+        raise ValueError("Provide five finite, nonnegative food quantities.")
+    totals = [math.fsum(amount * coefficient for amount, coefficient in zip(dish, row))
+              for row in NUTRIENTS]
+    total = math.fsum(totals)
+    if not math.isfinite(total) or total <= 0:
+        raise ValueError("The dish must contain a positive, finite nutrient mass.")
+    # Normalize modeled nutrient mass, not calories or total dish weight.
+    return tuple(100 * (value / total) for value in totals)
+
+
+def divergence(dish, show=False):
+    percentages = nutrient_percentages(dish)
+    error = math.fsum(abs(actual - target) for actual, target in zip(percentages, TARGET))
     if show:
-        print(f'Carbs: {porcCarb}')
-        print(f'Lips: {porcLips}')
-        print(f'Prots: {porcProt}')
-        print(f'Total of grams: {sum}g')
-    
-    totalDif = difCarb + difLips + difProt
-    return totalDif
+        for label, value in zip(("Carbohydrates", "Protein", "Lipids"), percentages):
+            print(f"{label}: {value:.3f}% of modeled macronutrient mass")
+        print(f"Total food mass: {math.fsum(dish):.3f} g")
+        print(f"Total absolute error: {error:.6f} percentage points")
+    return error
 
 
-x = combination()
-
-# to show it
-# print(x)
-# print(divergence(x,show=True))
-
-
-#Other three random vectors
-def select3(parental, population):
-    p2 = []
-    three_vectors = []
-    for v in population:
-        if parental != v:
-            p2.append(v)
-    for j in range(3):
-        rand = random.choices(p2)
-        three_vectors.append(rand)
-        p2.remove(rand)
-    return three_vectors
-
-pop= [[1,7,3],[4,4,4],[5,2,1],[0,0,0],[7,8,9]]
-three = select3(pop[0],pop)
-
-'''
-print(pop)
-print(pop[0])
-print(three)
-'''
-
-#mutation function
-def mutation(parentalVector,three):
-  count = 0
-  A = three[0]
-  B = three[1]
-  C = three[2]
-
-  trial = []
-
-  while count < len(parentalVector):
-    R = random.random()
-    if R < CR:
-      X = A[count] + F*abs(B[count]-C[count])
-      trial.append(X)
-    else:
-      trial.append(parentalVector[count])
-    count += 1
-  return trial
-
-pop = [[1, 7, 3], [4, 4, 4], [5, 2, 1], [0, 0, 0], [7, 8, 9]]
-parental = pop[0]
-m = mutation(parental,select3(parental,pop))
-
-'''
-print(parental)
-print(m)
-print(pop)
-'''
+def select3(parental, candidates, rng=random):
+    # Equal-valued vectors can be distinct individuals; exclude the target by identity.
+    if not any(candidate is parental for candidate in candidates):
+        raise ValueError("The target must belong to the supplied population.")
+    others = [candidate for candidate in candidates if candidate is not parental]
+    if len(others) < 3:
+        raise ValueError("Differential mutation needs three other individuals.")
+    return rng.sample(others, 3)
 
 
-#choose the best vector in a population
-def bestVector(pop):
-  scores = []
-  for i in pop:
-    scores.append(divergence(i))
-  indice = scores.index(min(scores))
-  return pop[indice]
-
-pop1 = population(10)
-bestV = bestVector(pop1)
-
-'''
-print(pop1)
-print(bestV)
-print(divergence(bestV))
-'''
+def mutation(parental_vector, three, crossover_rate=CR, differential_weight=F, rng=random):
+    if (not parental_vector or len(three) != 3
+            or any(len(donor) != len(parental_vector) for donor in three)
+            or not 0 <= crossover_rate <= 1
+            or not math.isfinite(differential_weight) or differential_weight < 0):
+        raise ValueError("Use three matching donors, valid crossover, and a finite nonnegative scale.")
+    first, second, third = three
+    # Keep the course's absolute difference and its independent crossover decisions.
+    return [
+        a + differential_weight * abs(b - c) if rng.random() < crossover_rate else original
+        for original, a, b, c in zip(parental_vector, first, second, third)
+    ]
 
 
-# All functions
-popul = population(5)
-bests = []
+def best_vector(candidates):
+    if not candidates:
+        raise ValueError("A nonempty population is required.")
+    return min(candidates, key=divergence)[:]
 
-for i in range(150):
-  for j in popul:
-    tri = select3(j,popul)
-    trial = mutation(j,tri)
-    if divergence(trial) < divergence(j):
-      popul.remove(j)
-      popul.append(trial)
-  print(f'Best vector {bestVector(popul)}')
-  print(f'Fitness value: {divergence(bestVector(popul))}')
-  bests.append(divergence(bestVector(popul)))
-  print()
 
-plt.plot(bests)
-plt.xlabel('Iterations')
-plt.ylabel('Fitness value')
-plt.title('Divergence values')
-plt.show()
-divergence([38.17914215025426, 19.177136865465904, 274.78521768501264, 257.12827590436353, 80.05218735225124],show=True)
+def run(population_size=5, generations=150, seed=7):
+    if (not isinstance(population_size, int) or population_size < 4
+            or not isinstance(generations, int) or generations < 1):
+        raise ValueError("Use at least four individuals and a positive integer generation count.")
+    rng = random.Random(seed)
+    current = population(population_size, rng)
+    scores = [divergence(candidate) for candidate in current]
+    history = [min(scores)]
+    for _ in range(generations):
+        # Snapshot semantics: replacing a target cannot skip another target or change its donors.
+        following, following_scores = [], []
+        for target, score in zip(current, scores):
+            trial = mutation(target, select3(target, current, rng), rng=rng)
+            trial_score = divergence(trial)
+            if trial_score < score:
+                following.append(trial)
+                following_scores.append(trial_score)
+            else:
+                following.append(target)
+                following_scores.append(score)
+        current, scores = following, following_scores
+        history.append(min(scores))
+    best_index = min(range(population_size), key=scores.__getitem__)
+    return {"best_vector": current[best_index][:], "best_value": scores[best_index],
+            "history": history, "evaluations": population_size * (generations + 1)}
+
+
+def plot_results(history):
+    import matplotlib.pyplot as plt
+
+    figure, axis = plt.subplots()
+    axis.plot(range(len(history)), history)
+    axis.set(xlabel="Generation", ylabel="Absolute error (percentage points)",
+             title="Food proportions: course differential evolution")
+    figure.tight_layout()
+    plt.show()
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Optimize the course's modeled nutrient proportions.")
+    parser.add_argument("--no-plot", action="store_true", help="Print results without opening a plot.")
+    args = parser.parse_args()
+    result = run()
+    for food, amount in zip(FOODS, result["best_vector"]):
+        print(f"{food:12}: {amount:.3f} g")
+    divergence(result["best_vector"], show=True)
+    print(f"Objective evaluations: {result['evaluations']}")
+    if not args.no_plot:
+        plot_results(result["history"])
+
+
+if __name__ == "__main__":
+    main()
