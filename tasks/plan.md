@@ -51,3 +51,11 @@ Use named state, cached scores, synchronous updates, local randomness, optional
 plotting, and an import-safe entry point. Update PSO/root guides without editing
 Ant Colony or the original notebook. Verify focused and combined suites, actual
 evaluation counts, the analytical fitness bound, feasible moves, and plotting.
+
+Ant Colony follow-up: review both now-authorized course transcriptions, reproduce
+failures first, retain the supplied images as graph-data reference, and preserve
+the original notebooks. Share route/probability/pheromone logic while keeping
+each problem's data and comments visible. Validate complete routes, retain the
+course evaporation/colony/deposit order, archive the best route, and score each
+route once. Add operational and mathematical guides, update the main index and
+reading map, and verify focused tests, both demos, and the full repository suite.

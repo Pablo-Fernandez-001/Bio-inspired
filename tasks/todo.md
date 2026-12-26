@@ -93,3 +93,26 @@
 - [x] Update PSO operational/mathematical guides and root status; validate 154
   local links across 28 guides, equation delimiters/braces, syntax, and whitespace
   for edited paths. No wall-clock benchmark or Ant Colony review performed.
+
+## Ant Colony course transcription review (2026-12-26)
+
+- [x] Reproduce five-node AD selection failure and noisy four-node imports before
+  rewriting; retain the original notebooks and supplied problem comments.
+- [x] Correct four-node AC continuations and BC/CB distances from the images;
+  remove nonexistent five-node AD choices and storage-order route construction.
+- [x] Share validated edge-state construction, stable pheromone/distance
+  probabilities, cached route costs, batch deposits, and archived best routes.
+- [x] Retain evaporation before colony construction and deposits after all ants;
+  use local seeded randomness and independent graph state for every run.
+- [x] Thirteen ACO tests pass, including exact calculations, malformed paths,
+  invalid graphs, roulette boundaries, extreme ratios, 200 completed routes,
+  reproducibility, input preservation, and storage-order independence.
+- [x] Both executable demos find independently enumerated minima: AB,BD costs
+  16; AB,BD,DE costs 15. Each default run evaluates 50 completed routes.
+- [x] Add the folder README and mathematical derivations, exact route tables,
+  implementation limits, application guidance, and root/foundations links.
+- [x] Full runner: 14 suites, 95 tests, 94 passed, one TensorFlow smoke test
+  skipped because TensorFlow is absent; no failing suite.
+- [x] Parse repository Python sources; check 171 local links across 30 guides,
+  Markdown fences, display-math delimiters/braces, and edited-path whitespace.
+  No full MNIST training, GitHub rendering check, or timing benchmark performed.

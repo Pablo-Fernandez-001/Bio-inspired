@@ -137,6 +137,7 @@ the exact statistics used here.
 | Neural forward/backward propagation | [Artificial Neural Networks](../Artifitial-Neural-Networks/MATHEMATICS.md) |
 | All four immune families | [Artificial immune systems](../Clonal-Selection-Algorithm/MATHEMATICS.md) |
 | Position/velocity dynamics | [Particle Swarm Optimization](../Particle-Swarm-Optimization/MATHEMATICS.md) |
+| Constructive routes, probabilities, and pheromone | [Ant Colony Optimization](../Ant-Colony-Optimization/MATHEMATICS.md) |
 | Evolving network topology | [NEAT](../NEAT/MATHEMATICS.md) |
 | Local proposals and recruitment | [Artificial Bee Colony](../Artificial-Bee-Colony/MATHEMATICS.md) |
 | Pareto optimality and diversity | [NSGA-II](../NSGA-II/MATHEMATICS.md) |
@@ -146,5 +147,6 @@ the exact statistics used here.
 | Expected duels and reproduction | [Colosseum Model](../Colosseum-Model/MATHEMATICS.md) |
 | Budgets and statistical interpretation | [Optimization Benchmarks](../Optimization-Benchmarks/MATHEMATICS.md) |
 
-Ant Colony Optimization remains reserved for the learner's course transcription.
-No ant implementation or pretend code mapping is introduced by these notes.
+The Ant Colony guide covers both reviewed course graphs, their explicit
+continuation rules, and independently enumerated reference optima. Original
+notebooks remain available for comparison with the corrected Python examples.

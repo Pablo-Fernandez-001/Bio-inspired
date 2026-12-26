@@ -68,143 +68,31 @@
 # The graph, edge records, and complete routes are different objects: one edge
 # record describes a possible step, while a route describes an ant's whole trip.
 
-#imports
-import random
+"""Reviewed four-node course graph; shared ACO logic lives in aco.py."""
 
-#creating edges
-ab = ['AB',['BC','BD'],8,1]
-ac = ['AC',['BC','BD'],14,1]
-ad = ['AD',[],22,1]
-bc = ['BC',['CD'],7,1]
-cb = ['CB',['BD'],9,1]
-bd = ['BD',[],8,1]
-cd = ['CD',[],10,1]
-
-edges = [ab,ac,ad,bc,cb,bd,cd]
-
-#probability of edge selection
-def probabs(adja):
-    dists = []
-    fer = []
-    for i in adja:
-        for j in edges:
-            if j[0] == i:
-                dists.append(j[2])
-                fer.append(j[3])
-    
-    attractivities = []
-    count = 0
-    while count < len(adja):
-        atract = fer[count]*(1/(dists[count]))
-        attractivities.append(atract)
-        count += 1
-    
-    summ = sum(attractivities)
-    probs = []
-    for i in attractivities:
-        prob = (i/summ)
-        probs.append(prob)
-    
-    return probs
-
-probabs(['BC', 'BD'])
-
-#choosing adjacent edges - roullete wheel technique
-def chooseEdges(adjs):
-    probab = probabs(adjs)
-    thresholds = []
-    summ = 0
-    for i in probab:
-        summ += i
-        thresholds.append(summ)
-    r = random.random()
-    count = 0
-    for i in thresholds:
-        if r > i:
-            count += 1
-    return adjs[count]
-
-probabs(['AB','AC','AD'])
-
-chooseEdges(['AB','AC','AD'])
-
-#Generating paths and ants
-
-def ant():
-  starters = [ab,ac,ad]
-  path = []
-
-  starter = chooseEdges(['AB','AC','AD'])
-  path.append(starter)
-
-  if 'D' in path[-1]:
-    return path
-  else:
-    while True:
-      for i in edges:
-        if path[-1] == i[0]:
-          adj = i[1]
-          if len(adj)==0:
-            break
-          else:
-            adj_random = chooseEdges(adj)
-            path.append(adj_random)
-      return path
-      break
-
-ant()
+from aco import print_results, run as optimize
 
 
-#path length function
-def length(ant):
-    summ = 0
-    for i in ant:
-        for j in edges:
-            if i == j[0]:
-                summ += j[2]
-    return summ
+DESTINATION = "D"
+EDGE_DATA = (
+    ("AB", ("BC", "BD"), 8, 1),
+    ("AC", ("CB", "CD"), 14, 1),
+    ("AD", (), 22, 1),
+    ("BC", ("CD",), 9, 1),
+    ("CB", ("BD",), 9, 1),
+    ("BD", (), 8, 1),
+    ("CD", (), 10, 1),
+)
 
-length(['AD'])
 
-#pheromoe evaporation
-def evaporation(evap):
-    for i in edges:
-        i[3] = i[3]*(1-evap)
+def run(ants=5, iterations=10, evaporation=0.3, seed=7):
+    return optimize(EDGE_DATA, destination=DESTINATION, ants=ants,
+                    iterations=iterations, evaporation=evaporation, seed=seed)
 
-#pheromone update
-def update_pheromone(ants):
-    for i in ants:
-        pheromone = 1/(length(i))
-        for j in i:
-            for k in edges:
-                if k[0]==j:
-                    k[3] = k[3] + pheromone
 
-evaporation(0.3)
+def main():
+    print_results(run(), start="A")
 
-for i in edges:
-    print(i)
-    
-ants = [['AB','BD'],['AD']]
-update_pheromone(ants)
 
-for i in edges:
-    print(i)
-    
-    
-#Running the algorithm
-for i in range(10):
-    evaporation(0.3)
-    ants=[]
-    for j in range(5):
-        ants.append(ant())
-    update_pheromone(ants)
-    
-
-for i in edges:
-    print(i[0],i[3])
-    
-
-for k in ants:
-    print(k)
-    
+if __name__ == "__main__":
+    main()

@@ -80,187 +80,37 @@
 # A -> B -> D -> E, with distance 15, is the shortest permitted route here.
 # The expected result is a complete route and its total distance; pheromone
 # levels describe learned edge preference, not the distance of the whole route.
-# The code below is copied from the five-node notebook without corrections.
+# The reviewed code below preserves this graph and uses shared ACO logic.
+
+"""Reviewed five-node course graph; shared ACO logic lives in aco.py."""
+
+from aco import print_results, run as optimize
 
 
-# SOURCE: Bioinspired_Artificial_intelligence_algorithms_ACO_5_nodes.ipynb
-# Code cells are kept in their original order, including demonstration calls.
-
-# %% Notebook code cell 2
-import random
-
-ab = ['AB',['BD','BE','BC'],5,1]
-bc = ['BC',['CD','CE'],11,1]
-ac = ['AC',['CB','CD','CE'],6,1]
-cb = ['CB',['BD','BE'],11,1]
-ae = ['AE',[],30,1]
-cd = ['CD',['DE'],17,1]
-bd = ['BD',['DC','DE'],6,1]
-ce = ['CE',[],10,1]
-be = ['BE',[],16,1]
-de = ['DE',[],4,1]
-dc = ['DC',['CE'],17,1]
-
-edges = [ab,bc,ac,cb,ae,cd,bd,ce,be,de,dc]
-
-# %% Notebook code cell 3
-bd[2]
-
-# %% Notebook code cell 7
-def probabs(adja):
-  dists = []
-  fer = []
-  for i in adja:
-    for j in edges:
-      if j[0] == i:
-        dists.append(j[2])
-        fer.append(j[3])
-
-  attractivities = []
-  count = 0
-  while count < len(adja):
-    atract = fer[count]*(1/(dists[count]))
-    attractivities.append(atract)
-    count += 1
-
-  summ = sum(attractivities)
-  probs = []
-  for i in attractivities:
-    prob = (i/summ)
-    probs.append(prob)
-
-  return probs
+DESTINATION = "E"
+EDGE_DATA = (
+    ("AB", ("BD", "BE", "BC"), 5, 1),
+    ("AC", ("CB", "CD", "CE"), 6, 1),
+    ("AE", (), 30, 1),
+    ("BD", ("DE", "DC"), 6, 1),
+    ("BE", (), 16, 1),
+    ("BC", ("CD", "CE"), 11, 1),
+    ("CB", ("BD", "BE"), 11, 1),
+    ("CD", ("DE",), 17, 1),
+    ("CE", (), 10, 1),
+    ("DE", (), 4, 1),
+    ("DC", ("CE",), 17, 1),
+)
 
 
-# %% Notebook code cell 8
-probabs(['AB','AC','AD'])
-
-# %% Notebook code cell 10
-def chooseEdges(adjs):
-  probab = probabs(adjs)
-  thresholds = []
-  summ = 0
-  for i in probab:
-    summ += i
-    thresholds.append(summ)
-  r = random.random()
-  count = 0
-  for i in thresholds:
-    if r > i:
-      count += 1
-  return adjs[count]
+def run(ants=5, iterations=10, evaporation=0.3, seed=7):
+    return optimize(EDGE_DATA, destination=DESTINATION, ants=ants,
+                    iterations=iterations, evaporation=evaporation, seed=seed)
 
 
-# %% Notebook code cell 11
-probabs(['AB','AC','AD'])
+def main():
+    print_results(run(), start="A")
 
 
-# %% Notebook code cell 12
-chooseEdges(['AB','AC','AD'])
-
-
-
-# %% Notebook code cell 14
-def ant():
-  starters = [ab,ac,ae]
-  path = []
-
-  starter = chooseEdges(['AB','AC','AE'])
-  path.append(starter)
-
-  if 'E' in path[-1]:
-    return path
-  else:
-    while True:
-      for i in edges:
-        if path[-1] == i[0]:
-          adj = i[1]
-          if len(adj)==0:
-            break
-          else:
-            adj_random = chooseEdges(adj)
-            path.append(adj_random)
-      return path
-      break
-
-
-# %% Notebook code cell 15
-ant()
-
-
-
-
-
-
-# %% Notebook code cell 17
-def length(ant):
-  summ = 0
-  for i in ant:
-    for j in edges:
-      if i == j[0]:
-        summ += j[2]
-  return summ
-
-
-# %% Notebook code cell 18
-length(['AD'])
-
-
-# %% Notebook code cell 22
-#Pheromone evaporation
-
-def evaporation(evap):
-  for i in edges:
-    i[3] = i[3]*(1-evap)
-
-#Pheromone Update
-
-def update_pherom(ants):
-  for i in ants:
-    pherom = 1/(length(i))
-    for j in i:
-      for k in edges:
-        if k[0] == j:
-          k[3] = k[3] + pherom
-
-
-# %% Notebook code cell 23
-for i in edges:
-  print(i)
-
-
-# %% Notebook code cell 24
-evaporation(0.3)
-
-for i in edges:
-  print(i)
-
-
-
-# %% Notebook code cell 25
-ants = [['AB','BD'],['AD']]
-update_pherom(ants)
-
-for i in edges:
-  print(i)
-
-
-
-
-# %% Notebook code cell 27
-#Running the algorithm
-
-for i in range(10):
-  evaporation(0.3)
-  ants = []
-  for j in range(5):
-    ants.append(ant())
-  update_pherom(ants)
-
-
-for i in edges:
-  print(i[0],i[3])
-
-for k in ants:
-  print(k)
-
+if __name__ == "__main__":
+    main()
